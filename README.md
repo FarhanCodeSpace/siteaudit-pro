@@ -187,7 +187,7 @@ To install SiteAudit Pro in Google Chrome from source code:
 2. Open Google Chrome and navigate to `chrome://extensions`.
 3. Enable **Developer mode** using the toggle switch in the top-right corner.
 4. Click the **Load unpacked** button in the top-left menu.
-5. Select the project directory (`audit-extension`) containing `manifest.json`.
+5. Select the project directory (`siteaudit-pro`) containing `manifest.json`.
 6. Pin **SiteAudit Pro** to your Chrome extension toolbar for quick access.
 
 ---
@@ -217,7 +217,15 @@ To install SiteAudit Pro in Google Chrome from source code:
 ## Project Structure
 
 ```
-audit-extension/
+siteaudit-pro/
+├── icons/
+│   ├── icon16.png           # 16x16 extension icon
+│   ├── icon48.png           # 48x48 extension icon
+│   └── icon128.png          # 128x128 extension icon
+├── lib/
+│   └── axe.min.js           # Pre-bundled axe-core v4.10.2 library
+├── .gitignore               # Git ignore rules
+├── README.md                # Project documentation
 ├── manifest.json            # MV3 configuration & permissions
 ├── background.js            # Service worker for tab management
 ├── content.js               # Injected audit runner (axe, perf, SEO)
@@ -233,13 +241,7 @@ audit-extension/
 ├── history.css              # History tab styling
 ├── options.html             # Extension settings & privacy HTML
 ├── options.js               # Options page actions & storage clearing
-├── options.css              # Options page stylesheet
-├── lib/
-│   └── axe.min.js           # Pre-bundled axe-core v4.10.2 library
-└── icons/
-    ├── icon16.png           # 16x16 extension icon
-    ├── icon48.png           # 48x48 extension icon
-    └── icon128.png          # 128x128 extension icon
+└── options.css              # Options page stylesheet
 ```
 
 ---

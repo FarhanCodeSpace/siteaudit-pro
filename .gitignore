@@ -23,3 +23,10 @@ build/
 # OS / temporary files
 *.tmp
 *.temp
+
+# Local Chrome testing
+scratch_chrome_profile/
+
+# Release archives
+*.zip
+
