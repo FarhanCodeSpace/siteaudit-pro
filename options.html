@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteAudit Pro — Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+
+  <header class="page-header">
+    <div class="brand-row">
+      <img class="brand-logo" src="icons/icon48.png" alt="" />
+      <h1>SiteAudit Pro — Settings</h1>
+    </div>
+    <p>Version 1.0.0 · Local-First Web Audit Extension</p>
+  </header>
+
+  <main>
+    <!-- Audit History -->
+    <section aria-labelledby="history-heading">
+      <h2 id="history-heading">📋 Audit History</h2>
+      <p>
+        SiteAudit Pro saves a summary of your last 20 audits locally using
+        <code>chrome.storage.local</code>. No audit data is ever sent to external servers.
+      </p>
+      <p id="history-count">Loading…</p>
+      <div>
+        <button id="clearHistoryBtn" class="btn btn-danger">🗑 Clear All History</button>
+        <span id="clear-status" class="status-msg" aria-live="polite"></span>
+      </div>
+      <a href="history.html" target="_blank" class="history-link">View Full Audit History ↗</a>
+    </section>
+
+    <!-- Privacy & Security -->
+    <section aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">🛡️ Privacy &amp; Security</h2>
+      <p>SiteAudit Pro operates with a 100% local-first architecture:</p>
+      <ul>
+        <li>• <strong>axe-core engine</strong> — Bundled locally; zero external network requests</li>
+        <li>• <strong>Browser Performance APIs</strong> — Read-only measurements on your machine</li>
+        <li>• <strong>DOM Inspection</strong> — Read-only structural, accessibility, and SEO checks</li>
+        <li>• <strong>Zero Uploads &amp; Tracking</strong> — No account required, no telemetry, no analytics</li>
+      </ul>
+      <p>
+        All audit reports are stored exclusively in your browser's <code>chrome.storage.local</code> storage.
+      </p>
+    </section>
+
+    <!-- About & Information -->
+    <section aria-labelledby="about-heading">
+      <h2 id="about-heading">ℹ️ Extension Information</h2>
+      <div class="meta-table">
+        <div class="meta-row"><span>Extension name</span><span>SiteAudit Pro</span></div>
+        <div class="meta-row"><span>Version</span><span>1.0.0</span></div>
+        <div class="meta-row"><span>Accessibility Engine</span><span>axe-core (Local)</span></div>
+        <div class="meta-row"><span>Performance Source</span><span>Browser Performance API</span></div>
+        <div class="meta-row"><span>Requires Backend</span><span>No (100% Local)</span></div>
+        <div class="meta-row"><span>Requires API Key</span><span>No</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>
+

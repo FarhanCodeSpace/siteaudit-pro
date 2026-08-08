@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteAudit Pro — Audit History</title>
+  <link rel="stylesheet" href="history.css" />
+</head>
+<body>
+
+  <div class="page-container" role="main">
+    <header class="page-header">
+      <div class="brand-row">
+        <img class="brand-logo" src="icons/icon48.png" alt="" />
+        <span class="brand">SiteAudit Pro</span>
+      </div>
+      <h1>Audit History</h1>
+      <p class="subtitle">Your last 20 audits, saved locally in your browser.</p>
+
+      <div class="header-actions">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search by domain or title..." aria-label="Filter audit history by domain or title" />
+        <button id="clearBtn" class="btn btn-danger">🗑 Clear All History</button>
+      </div>
+    </header>
+
+    <main id="content">
+      <!-- Populated by history.js -->
+    </main>
+  </div>
+
+  <script src="history.js"></script>
+</body>
+</html>
+

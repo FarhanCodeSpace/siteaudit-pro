@@ -1,0 +1,25 @@
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# IDE / editor
+.vscode/
+.idea/
+
+# OS / temporary files
+*.tmp
+*.temp

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteAudit Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="header" role="banner">
+    <img class="header-logo" src="icons/icon48.png" alt="SiteAudit Pro logo" />
+    <div class="header-text">
+      <h1 class="header-title">SiteAudit Pro</h1>
+      <span class="header-sub">Browser Audit Tool</span>
+    </div>
+    <div class="header-spacer"></div>
+    <div class="header-url-container" title="Current domain">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="header-url" class="header-url">Local</span>
+    </div>
+  </header>
+
+  <!-- ── Main ────────────────────────────────────────────── -->
+  <main id="main-content" role="main">
+
+    <!-- Initial State -->
+    <section id="state-initial" class="state-panel active" aria-label="Audit initial panel">
+      <div class="initial-body">
+        <div class="initial-hero">
+          <h2 class="initial-title">Audit Current Webpage</h2>
+          <p class="initial-hint">Run local accessibility, performance, and SEO checks on this page.</p>
+        </div>
+
+        <div class="capability-grid">
+          <div class="cap-card">
+            <span class="cap-icon" aria-hidden="true">♿</span>
+            <span class="cap-label">Accessibility</span>
+          </div>
+          <div class="cap-card">
+            <span class="cap-icon" aria-hidden="true">⚡</span>
+            <span class="cap-label">Performance</span>
+          </div>
+          <div class="cap-card">
+            <span class="cap-icon" aria-hidden="true">🎯</span>
+            <span class="cap-label">SEO &amp; Quality</span>
+          </div>
+        </div>
+
+        <button id="runAuditBtn" class="btn btn-primary">
+          <span aria-hidden="true">▶</span> Audit This Page
+        </button>
+      </div>
+    </section>
+
+    <!-- Running State -->
+    <section id="state-running" class="state-panel" aria-live="polite" aria-label="Audit progress">
+      <div class="running-body">
+        <div class="running-header">
+          <span class="running-label">Auditing Page...</span>
+          <span class="running-badge">Analyzing DOM</span>
+        </div>
+        <div class="progress-steps" role="list">
+          <div id="step-a11y" class="step" role="listitem">
+            <div class="step-icon-wrap" aria-hidden="true"></div>
+            <span class="step-label">Accessibility <small>(axe-core)</small></span>
+          </div>
+          <div id="step-perf" class="step" role="listitem">
+            <div class="step-icon-wrap" aria-hidden="true"></div>
+            <span class="step-label">Performance Metrics</span>
+          </div>
+          <div id="step-seo" class="step" role="listitem">
+            <div class="step-icon-wrap" aria-hidden="true"></div>
+            <span class="step-label">SEO &amp; Page Quality</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Error State -->
+    <section id="state-error" class="state-panel" aria-label="Audit error details">
+      <div class="error-body">
+        <div class="error-icon" aria-hidden="true">⚠️</div>
+        <h2 class="error-title">Audit Failed</h2>
+        <p id="error-message" class="error-text"></p>
+        <button id="retryBtn" class="btn btn-secondary">Try Again</button>
+      </div>
+    </section>
+
+    <!-- Results State -->
+    <section id="state-results" class="state-panel" aria-label="Audit result summary">
+      <div class="results-body">
+
+        <!-- Overall Score Hero -->
+        <div class="overall-card">
+          <div class="score-gauge-wrap">
+            <div id="overall-ring" class="score-ring" aria-label="Overall score ring">
+              <span id="overall-value" class="ring-value">--</span>
+            </div>
+          </div>
+          <div class="overall-details">
+            <span class="overall-heading">Overall Score</span>
+            <div id="overall-rating-label" class="overall-rating-badge">
+              SiteAudit Pro <span class="rating-tag r-good">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Scores -->
+        <div class="category-scores">
+          <div class="cat-score">
+            <span id="a11y-score" class="cat-value">--</span>
+            <span class="cat-label">Accessibility</span>
+          </div>
+          <div class="cat-score">
+            <span id="perf-score" class="cat-value">--</span>
+            <span class="cat-label">Performance</span>
+          </div>
+          <div class="cat-score">
+            <span id="seo-score" class="cat-value">--</span>
+            <span class="cat-label">SEO</span>
+          </div>
+        </div>
+
+        <!-- Findings Summary -->
+        <div class="findings-bar">
+          <div class="finding-pill pill-critical">
+            <span id="pill-critical" class="pill-count">0</span>
+            <span class="pill-label">Critical</span>
+          </div>
+          <div class="finding-pill pill-warning">
+            <span id="pill-warning" class="pill-count">0</span>
+            <span class="pill-label">Warnings</span>
+          </div>
+          <div class="finding-pill pill-passed">
+            <span id="pill-passed" class="pill-count">0</span>
+            <span class="pill-label">Passed</span>
+          </div>
+        </div>
+
+        <!-- Performance Note -->
+        <p class="perf-note">
+          Performance metrics are measured from the current browser session and may vary based on device and network conditions.
+        </p>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button id="generateReportBtn" class="btn btn-primary">View Full Report ↗</button>
+          <button id="auditAgainBtn" class="btn btn-secondary">New Audit</button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────── -->
+  <footer class="footer" role="contentinfo">
+    <button id="historyBtn" class="footer-link">📋 Audit History</button>
+    <a href="options.html" target="_blank" class="footer-link">⚙ Settings</a>
+  </footer>
+
+  <script src="scoring.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
+
