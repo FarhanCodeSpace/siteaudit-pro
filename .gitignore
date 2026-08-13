@@ -15,6 +15,8 @@ node_modules/
 # Build output
 dist/
 build/
+release/
+scratch/
 
 # IDE / editor
 .vscode/

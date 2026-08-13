@@ -115,18 +115,37 @@
       let lcp = null;
       let cls = null;
       try {
-        const lcpEntries = performance.getEntriesByType('largest-contentful-paint');
-        if (lcpEntries.length) {
-          lcp = lcpEntries[lcpEntries.length - 1].startTime;
+        if (typeof PerformanceObserver !== 'undefined') {
+          const observer = new PerformanceObserver((list) => {
+            const entries = list.getEntries();
+            if (entries.length) {
+              lcp = entries[entries.length - 1].startTime;
+            }
+          });
+          observer.observe({ type: 'largest-contentful-paint', buffered: true });
+          const records = observer.takeRecords();
+          if (records.length) {
+            lcp = records[records.length - 1].startTime;
+          }
+          observer.disconnect();
         }
       } catch (_) {}
 
       try {
-        const clsEntries = performance.getEntriesByType('layout-shift');
-        cls = clsEntries.reduce(
-          (sum, entry) => (!entry.hadRecentInput ? sum + entry.value : sum),
-          0
-        );
+        if (typeof PerformanceObserver !== 'undefined') {
+          const shiftEntries = [];
+          const observer = new PerformanceObserver((list) => {
+            shiftEntries.push(...list.getEntries());
+          });
+          observer.observe({ type: 'layout-shift', buffered: true });
+          shiftEntries.push(...observer.takeRecords());
+          observer.disconnect();
+
+          cls = shiftEntries.reduce(
+            (sum, entry) => (!entry.hadRecentInput ? sum + entry.value : sum),
+            0
+          );
+        }
       } catch (_) {
         // layout-shift entry type unsupported in this context -> cls remains null
       }

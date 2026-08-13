@@ -1,4 +1,4 @@
-// report.js - SiteAudit Pro Audit Report
+// report.js - SiteAudit Pro Audit Report (FINAL Architectural Rebuild)
 // ============================================================
 // SECURITY: All page-controlled strings (URL, title, axe descriptions,
 // selectors, HTML snippets, SEO finding details) are passed through
@@ -121,11 +121,8 @@ function renderWcagGuidance(rule) {
 }
 
 const IMPACT_ORDER = { critical: 0, serious: 1, moderate: 2, minor: 3 };
-
-// Chevron SVG
 const CHEVRON_SVG = `<svg class="chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
 
-// Helper to build collapsible card inside a section
 function buildCard(id, headerContent, bodyContent, isExpanded = false) {
   return `
     <div class="accordion-item" id="item-${id}">
@@ -139,7 +136,6 @@ function buildCard(id, headerContent, bodyContent, isExpanded = false) {
     </div>`;
 }
 
-// Helper to build major section accordion
 function buildSectionAccordion(id, titleText, badgeText, bodyContent, isExpanded = true) {
   return `
     <section class="report-section accordion-section" id="${id}">
@@ -158,7 +154,7 @@ function buildSectionAccordion(id, titleText, badgeText, bodyContent, isExpanded
     </section>`;
 }
 
-// ── Build Report ──────────────────────────────────────────────────────────────
+// ── Screen Report Builder ──────────────────────────────────────────────────────
 function loadAndBuildReport() {
   const container = document.getElementById('report');
 
@@ -200,12 +196,10 @@ function renderReportWithData(latestReport) {
   const { getMetricRating, PERF_THRESHOLDS } = window.SiteAuditScoring;
   const reportDate = new Date(auditedAt).toLocaleString();
 
-  // Sort violations by severity
   const sortedViolations = [...(accessibility.violations || [])].sort(
     (a, b) => (IMPACT_ORDER[a.impact] ?? 4) - (IMPACT_ORDER[b.impact] ?? 4)
   );
 
-  // Executive Header (Coherent Single Header)
   const executiveHeaderHtml = `
     <header class="report-header">
       <div class="report-header-left">
@@ -232,7 +226,6 @@ function renderReportWithData(latestReport) {
       </div>
     </header>`;
 
-  // Quick Navigation Bar
   const quickNavHtml = `
     <nav class="quick-nav no-print" aria-label="Report section navigation">
       <a href="#summary" class="nav-link">Summary</a>
@@ -243,7 +236,6 @@ function renderReportWithData(latestReport) {
       <a href="#recommendations" class="nav-link">Recommendations</a>
     </nav>`;
 
-  // Print Action Toolbar (Two clearly separated actions)
   const printToolbarHtml = `
     <div class="print-action-bar no-print">
       <div class="print-toolbar-buttons">
@@ -267,7 +259,6 @@ function renderReportWithData(latestReport) {
       <span class="print-toolbar-hint">Download PDF creates a copy of this report without opening the print dialog.</span>
     </div>`;
 
-  // Executive Summary Body Content
   const summaryBodyHtml = `
     <div class="score-grid">
       <div class="score-card ${scoreClass(scores.overall)}">
@@ -291,1294 +282,901 @@ function renderReportWithData(latestReport) {
         <span class="score-lbl">SEO &amp; Quality</span>
       </div>
     </div>
-
     <div class="exec-summary-narrative">
       <h3 class="sub-section-title">Audit Overview</h3>
       <p class="summary-paragraph">
         This technical report details the automated quality audit conducted on <strong>${e(hostname || url)}</strong> on ${e(reportDate)}. 
         The overall page quality rating is <strong>${e(scoreRatingText(scores.overall))}</strong> with a score of <strong>${e(String(scores.overall))}/100</strong>.
       </p>
-
-      <div class="summary-grid-highlights">
-        <div class="summary-highlight-item">
-          <span class="highlight-label">Accessibility</span>
-          <span class="highlight-val">${e(String(accessibility.violationCount))} violations, ${e(String(accessibility.incompleteCount))} for manual review</span>
-        </div>
-        <div class="summary-highlight-item">
-          <span class="highlight-label">Performance</span>
-          <span class="highlight-val">FCP: ${perf.fcp !== null ? perf.fcp + ' ms' : 'N/A'}, LCP: ${perf.lcp !== null ? perf.lcp + ' ms' : 'N/A'}</span>
-        </div>
-        <div class="summary-highlight-item">
-          <span class="highlight-label">SEO Findings</span>
-          <span class="highlight-val">${e(String(seo.findings.filter(f => f.category === 'error').length))} errors, ${e(String(seo.findings.filter(f => f.category === 'warning').length))} warnings</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="score-note">
-      <strong>SiteAudit Pro Methodology:</strong> Scores are calculated using transparent weighted scoring
-      based on local axe-core audit data and browser Performance API measurements (Accessibility 35%, Performance 35%, SEO 30%).
-    </div>`;
-
-  const summarySectionHtml = buildSectionAccordion('summary', 'Executive Summary', '', summaryBodyHtml, true);
-
-  // Section: Accessibility (Automated Violations)
-  const a11yStatsHtml = `
-    <div class="summary-stats">
-      <div class="stat-box stat-error">
-        <span class="stat-num">${e(String(accessibility.violationCount))}</span>
-        <span class="stat-lbl">Violations</span>
-      </div>
-      <div class="stat-box stat-warn">
-        <span class="stat-num">${e(String(accessibility.incompleteCount))}</span>
-        <span class="stat-lbl">Needs Review</span>
-      </div>
-      <div class="stat-box stat-pass">
-        <span class="stat-num">${e(String(accessibility.passCount))}</span>
-        <span class="stat-lbl">Passed Rules</span>
+      <div class="summary-highlights">
+        <div class="summary-highlight-item"><span class="highlight-label">A11y Violations:</span><span class="highlight-val">${(accessibility.violations || []).length}</span></div>
+        <div class="summary-highlight-item"><span class="highlight-label">Manual Review Items:</span><span class="highlight-val">${(accessibility.incomplete || []).length}</span></div>
+        <div class="summary-highlight-item"><span class="highlight-label">SEO Findings:</span><span class="highlight-val">${(seo.findings || []).length}</span></div>
       </div>
     </div>`;
 
-  const violationsCardsHtml = sortedViolations.length === 0
-    ? `<p class="no-issues">No automated accessibility violations detected. Automated scans evaluate key WCAG requirements; manual testing is recommended for full compliance.</p>`
-    : sortedViolations.map((v, idx) => {
-        const badgeCls = `badge-${e(v.impact)}`;
-        const header = `
-          <div class="item-title-row">
-            <span class="badge ${badgeCls}">${e(v.impact)}</span>
-            <span class="item-title">${e(v.help)}</span>
-            <span class="item-count-tag">${e(String(v.affectedCount))} element(s)</span>
-          </div>`;
-
-        const wcagTags = (v.wcag || []).length > 0
-          ? `<div class="wcag-tags">${v.wcag.map(t => `<span class="wcag-tag">${e(t)}</span>`).join('')}</div>`
-          : '';
-
-        const nodesHtml = (v.nodes || []).map(n => `
-          <div class="node-sample">
-            ${n.selector ? `<div class="node-selector"><code>${e(n.selector)}</code></div>` : ''}
-            ${n.html     ? `<div class="node-html"><pre><code>${e(n.html)}</code></pre></div>` : ''}
-          </div>`).join('');
-
-        const body = `
-          <p class="item-desc">${e(v.description)}</p>
-          ${wcagTags}
-          <div class="node-list">
-            <h4 class="sub-heading">Affected Elements:</h4>
-            ${nodesHtml}
-          </div>
-          ${renderWcagGuidance(v)}`;
-
-        return buildCard(`viol-${idx}`, header, body, false);
-      }).join('');
-
-  const a11yBodyContent = `
-    ${a11yStatsHtml}
-    <h3 class="sub-section-title">Automated WCAG Violations <span class="count-badge">${e(String(accessibility.violationCount))}</span></h3>
-    <div class="accordion-list">${violationsCardsHtml}</div>`;
-
-  const a11ySectionHtml = buildSectionAccordion('a11y', 'Accessibility (axe-core)', `${accessibility.violationCount} Violations`, a11yBodyContent, true);
-
-  // Section: Manual Review
-  const incompleteCardsHtml = (!accessibility.incomplete || accessibility.incomplete.length === 0)
-    ? `<p class="no-issues">No accessibility items currently require manual review.</p>`
-    : accessibility.incomplete.map((v, idx) => {
-        const header = `
-          <div class="item-title-row">
-            <span class="badge badge-incomplete">Needs Review</span>
-            <span class="item-title">${e(v.help)}</span>
-            <span class="item-count-tag">${e(String(v.affectedCount))} element(s)</span>
-          </div>`;
-
-        const body = `
-          <p class="item-desc">${e(v.description)}</p>
-          ${renderWcagGuidance(v)}`;
-
-        return buildCard(`incomp-${idx}`, header, body, false);
-      }).join('');
-
-  const manualReviewBodyContent = `
-    <p class="section-note">
-      Automated testing cannot evaluate all WCAG guidelines. The following items require human verification with assistive technology to confirm accessibility compliance.
-    </p>
-    <div class="accordion-list">${incompleteCardsHtml}</div>`;
-
-  const manualReviewSectionHtml = buildSectionAccordion('manual-review', 'Manual Review Items', `${accessibility.incompleteCount} Items`, manualReviewBodyContent, true);
-
-  // Section: Performance
-  function metricRow(label, metric, value, unitFn, benchmark) {
-    const rating = getMetricRating(metric, value);
-    const t = PERF_THRESHOLDS[metric] || {};
-    const benchmarkText = t.good ? `Good ≤ ${t.good}${t.unit}, Poor > ${t.poor}${t.unit}` : (benchmark || 'Standard');
-    return `
-      <tr>
-        <td class="metric-name">${e(label)}</td>
-        <td class="metric-val">${unitFn(value)}</td>
-        <td>${ratingBadge(rating)}</td>
-        <td class="bench-text">${e(benchmarkText)}</td>
-      </tr>`;
+  let a11yBodyContent = '';
+  if (sortedViolations.length === 0) {
+    a11yBodyContent = `<p class="no-issues">Great job! Zero automated accessibility violations were detected on this page.</p>`;
+  } else {
+    a11yBodyContent = sortedViolations.map((v, idx) => {
+      const impact = v.impact || 'minor';
+      const badgeCls = `badge-${impact}`;
+      const nodesHtml = (v.nodes || []).map(n => `
+        <div class="node-sample">
+          <div class="node-selector"><code>${e(n.target ? n.target.join(', ') : '')}</code></div>
+          ${n.html ? `<div class="node-html"><pre><code>${e(n.html)}</code></pre></div>` : ''}
+        </div>`).join('');
+      
+      const headerContent = `
+        <span class="badge ${badgeCls}">${e(impact.toUpperCase())}</span>
+        <span class="item-title">${e(v.help || v.id)}</span>
+        <span class="item-count-tag">(${v.nodes ? v.nodes.length : 0} affected)</span>`;
+      
+      const bodyContent = `
+        <p class="item-desc">${e(v.description)}</p>
+        ${renderWcagGuidance(v)}
+        ${nodesHtml ? `<div class="node-list"><span class="sub-heading">Affected Elements:</span>${nodesHtml}</div>` : ''}`;
+      
+      return buildCard(`a11y-${idx}`, headerContent, bodyContent, idx === 0);
+    }).join('');
   }
 
-  const totalResKB = (perf.jsKB || 0) + (perf.cssKB || 0) + (perf.imgKB || 0) + (perf.fontKB || 0);
-  const jsPct   = totalResKB > 0 ? Math.round(((perf.jsKB || 0) / totalResKB) * 100) : 0;
-  const cssPct  = totalResKB > 0 ? Math.round(((perf.cssKB || 0) / totalResKB) * 100) : 0;
-  const imgPct  = totalResKB > 0 ? Math.round(((perf.imgKB || 0) / totalResKB) * 100) : 0;
-  const fontPct = totalResKB > 0 ? Math.round(((perf.fontKB || 0) / totalResKB) * 100) : 0;
-
-  const resourceVisualBarHtml = totalResKB > 0 ? `
-    <div class="resource-visual-bar" aria-label="Resource breakdown visual bar">
-      <div class="res-bar-segment res-seg-js" style="width: ${jsPct}%;" title="JS: ${jsPct}%"></div>
-      <div class="res-bar-segment res-seg-css" style="width: ${cssPct}%;" title="CSS: ${cssPct}%"></div>
-      <div class="res-bar-segment res-seg-img" style="width: ${imgPct}%;" title="Images: ${imgPct}%"></div>
-      <div class="res-bar-segment res-seg-font" style="width: ${fontPct}%;" title="Fonts: ${fontPct}%"></div>
-    </div>` : '';
-
-  const resourceBreakdownHtml = `
-    ${resourceVisualBarHtml}
-    <div class="resource-breakdown-grid">
-      <div class="res-card"><span class="res-color-dot dot-js"></span><span class="res-type">JavaScript (${jsPct}%)</span><span class="res-val">${fmtKB(perf.jsKB)}</span></div>
-      <div class="res-card"><span class="res-color-dot dot-css"></span><span class="res-type">CSS (${cssPct}%)</span><span class="res-val">${fmtKB(perf.cssKB)}</span></div>
-      <div class="res-card"><span class="res-color-dot dot-img"></span><span class="res-type">Images (${imgPct}%)</span><span class="res-val">${fmtKB(perf.imgKB)}</span></div>
-      <div class="res-card"><span class="res-color-dot dot-font"></span><span class="res-type">Fonts (${fontPct}%)</span><span class="res-val">${fmtKB(perf.fontKB)}</span></div>
-    </div>`;
-
-  const largeResourcesContent = (perf.largeResources && perf.largeResources.length > 0)
-    ? `<table class="metric-table">
-        <thead><tr><th>Resource URL</th><th>Type</th><th>Transfer Size</th></tr></thead>
-        <tbody>
-          ${perf.largeResources.map(r =>
-            `<tr><td class="res-url"><code>${e(r.url)}</code></td><td>${e(r.type)}</td><td>${e(String(r.sizeKB))} KB</td></tr>`
-          ).join('')}
-        </tbody>
-      </table>`
-    : `<p class="no-issues">No individual resources exceeding 100 KB detected.</p>`;
-
-  const largeResHeader = `
-    <div class="item-title-row">
-      <span class="item-title">Large Resources (&gt; 100 KB)</span>
-      <span class="item-count-tag">${e(String(perf.largeResources ? perf.largeResources.length : 0))} items</span>
-    </div>`;
-
-  const largeResCardHtml = buildCard('large-res', largeResHeader, largeResourcesContent, false);
+  let manualBodyContent = '';
+  const incompleteItems = accessibility.incomplete || [];
+  if (incompleteItems.length === 0) {
+    manualBodyContent = `<p class="no-issues">No items requiring manual review were identified.</p>`;
+  } else {
+    manualBodyContent = incompleteItems.map((item, idx) => {
+      const headerContent = `<span class="badge badge-incomplete">MANUAL REVIEW</span><span class="item-title">${e(item.help || item.id)}</span>`;
+      const bodyContent = `<p class="item-desc">${e(item.description)}</p>${renderWcagGuidance(item)}`;
+      return buildCard(`manual-${idx}`, headerContent, bodyContent, false);
+    }).join('');
+  }
 
   const perfBodyContent = `
-    <p class="section-note">
-      Performance metrics are measured directly from your browser session using standard Navigation &amp; Resource Timing APIs.
-    </p>
-
-    <h3 class="sub-section-title">Core Web Vitals</h3>
+    <h3 class="sub-section-title">Core Web Vitals &amp; Page Metrics</h3>
     <div class="table-wrap">
       <table class="metric-table">
-        <thead><tr><th>Metric</th><th>Value</th><th>Rating</th><th>Threshold</th></tr></thead>
+        <thead><tr><th>Metric</th><th>Measured Value</th><th>Benchmark</th><th>Rating</th></tr></thead>
         <tbody>
-          ${metricRow('First Contentful Paint (FCP)', 'fcp',  perf.fcp,  fmtMs, '')}
-          ${metricRow('Largest Contentful Paint (LCP)', 'lcp', perf.lcp,  fmtMs, '')}
-          ${metricRow('Cumulative Layout Shift (CLS)', 'cls',  perf.cls,  v => fmt(v, ''), '')}
-          ${metricRow('Time to First Byte (TTFB)', 'ttfb', perf.ttfb,  fmtMs, '')}
+          <tr><td class="metric-name">Largest Contentful Paint (LCP)</td><td class="metric-val">${fmtMs(perf.lcp)}</td><td class="bench-text">&le; 2500 ms</td><td>${ratingBadge(getMetricRating('lcp', perf.lcp))}</td></tr>
+          <tr><td class="metric-name">Cumulative Layout Shift (CLS)</td><td class="metric-val">${fmt(perf.cls ? perf.cls.toFixed(3) : null)}</td><td class="bench-text">&le; 0.100</td><td>${ratingBadge(getMetricRating('cls', perf.cls))}</td></tr>
+          <tr><td class="metric-name">Total Blocking Time (TBT)</td><td class="metric-val">${fmtMs(perf.tbt)}</td><td class="bench-text">&le; 200 ms</td><td>${ratingBadge(getMetricRating('tbt', perf.tbt))}</td></tr>
+          <tr><td class="metric-name">First Contentful Paint (FCP)</td><td class="metric-val">${fmtMs(perf.fcp)}</td><td class="bench-text">&le; 1800 ms</td><td>${ratingBadge(getMetricRating('fcp', perf.fcp))}</td></tr>
+          <tr><td class="metric-name">Time to Interactive (TTI)</td><td class="metric-val">${fmtMs(perf.tti)}</td><td class="bench-text">&le; 3800 ms</td><td>${ratingBadge(getMetricRating('tti', perf.tti))}</td></tr>
         </tbody>
       </table>
-    </div>
-
-    <h3 class="sub-section-title">Navigation Timing</h3>
-    <div class="table-wrap">
-      <table class="metric-table">
-        <thead><tr><th>Metric</th><th>Value</th><th>Rating</th><th>Threshold</th></tr></thead>
-        <tbody>
-          ${metricRow('DOM Content Loaded', 'dcl',  perf.dcl,  fmtMs, '')}
-          ${metricRow('Page Load Complete', 'load', perf.load, fmtMs, '')}
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="sub-section-title">Resource Transfer Breakdown</h3>
-    ${resourceBreakdownHtml}
-
-    <div class="accordion-list" style="margin-top: 16px;">
-      ${largeResCardHtml}
     </div>`;
 
-  const perfSectionHtml = buildSectionAccordion('perf', 'Performance (Browser API)', `Score: ${scores.performance}`, perfBodyContent, true);
-
-  // Section: SEO & Page Structure
+  let seoBodyContent = '';
   const seoFindings = seo.findings || [];
-  const seoErrors   = seoFindings.filter(f => f.category === 'error');
-  const seoWarnings = seoFindings.filter(f => f.category === 'warning');
-  const seoInfos    = seoFindings.filter(f => f.category === 'info');
-  const seoPasses   = seoFindings.filter(f => f.category === 'pass');
+  if (seoFindings.length === 0) {
+    seoBodyContent = `<p class="no-issues">No SEO or quality issues detected.</p>`;
+  } else {
+    seoBodyContent = seoFindings.map((f, idx) => {
+      const headerContent = `${seoIcon(f.category)}<span class="item-title">${e(f.label)}</span>`;
+      const bodyContent = `<p class="item-desc">${e(f.detail)}</p>`;
+      return buildCard(`seo-${idx}`, headerContent, bodyContent, idx < 2);
+    }).join('');
+  }
 
-  const seoRowsHtml = [...seoErrors, ...seoWarnings, ...seoInfos, ...seoPasses].map((f, idx) => {
-    const icon = seoIcon(f.category);
-    const header = `
-      <div class="seo-row-header">
-        ${icon}
-        <span class="seo-check-name">${e(f.label)}</span>
-        <span class="seo-check-detail">${e(f.detail)}</span>
-      </div>`;
-
-    const body = `
-      <div class="seo-detail-box">
-        <p><strong>Check:</strong> ${e(f.label)}</p>
-        <p><strong>Result:</strong> ${e(f.detail)}</p>
-        <p><strong>Category:</strong> ${e(f.category)}</p>
-      </div>`;
-
-    return buildCard(`seo-${idx}`, header, body, false);
-  }).join('');
-
-  const seoBodyContent = `
-    <div class="summary-stats">
-      <div class="stat-box stat-error"><span class="stat-num">${e(String(seoErrors.length))}</span><span class="stat-lbl">Errors</span></div>
-      <div class="stat-box stat-warn"><span class="stat-num">${e(String(seoWarnings.length))}</span><span class="stat-lbl">Warnings</span></div>
-      <div class="stat-box stat-info"><span class="stat-num">${e(String(seoInfos.length))}</span><span class="stat-lbl">Info</span></div>
-      <div class="stat-box stat-pass"><span class="stat-num">${e(String(seoPasses.length))}</span><span class="stat-lbl">Passed</span></div>
-    </div>
-    <div class="accordion-list">${seoRowsHtml || '<p class="no-issues">No SEO findings detected.</p>'}</div>`;
-
-  const seoSectionHtml = buildSectionAccordion('seo', 'SEO &amp; Page Structure', `${seoErrors.length} Errors`, seoBodyContent, true);
-
-  // Section: Recommendations
   const recommendations = [];
-
   sortedViolations.forEach(v => {
-    const priority =
-      v.impact === 'critical' ? 'Critical' :
-      v.impact === 'serious'  ? 'High' :
-      v.impact === 'moderate' ? 'Medium' : 'Low';
-    recommendations.push({
-      priority,
-      source: 'Accessibility',
-      title: v.help,
-      detail: `${v.affectedCount} element(s) affected. ${v.description}`,
-      ruleObj: v,
-    });
+    const priority = v.impact === 'critical' ? 'Critical' : v.impact === 'serious' ? 'High' : v.impact === 'moderate' ? 'Medium' : 'Low';
+    recommendations.push({ priority, source: 'Accessibility', title: v.help || v.id, detail: `${v.nodes ? v.nodes.length : 0} element(s) affected. ${v.description || ''}` });
   });
-
   seoFindings.filter(f => f.category === 'error' || f.category === 'warning').forEach(f => {
-    recommendations.push({
-      priority: f.category === 'error' ? 'High' : 'Medium',
-      source: 'SEO',
-      title: f.label,
-      detail: f.detail,
-      ruleObj: null,
-    });
+    recommendations.push({ priority: f.category === 'error' ? 'High' : 'Medium', source: 'SEO', title: f.label || 'SEO Recommendation', detail: f.detail || '' });
   });
 
   const priorityOrder = { Critical: 0, High: 1, Medium: 2, Low: 3 };
   recommendations.sort((a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4));
 
-  const recsCardsHtml = recommendations.length === 0
-    ? `<p class="no-issues">No high-priority recommendations detected.</p>`
-    : recommendations.map((r, idx) => {
-        const header = `
-          <div class="item-title-row">
-            <span class="badge priority-${e(r.priority.toLowerCase())}">${e(r.priority)}</span>
-            <span class="badge badge-source">${e(r.source)}</span>
-            <span class="item-title">${e(r.title)}</span>
-          </div>`;
+  let recsBodyContent = '';
+  if (recommendations.length === 0) {
+    recsBodyContent = `<p class="no-issues">No high-priority recommendations detected.</p>`;
+  } else {
+    recsBodyContent = recommendations.map((r, idx) => {
+      const headerContent = `
+        <span class="badge priority-${r.priority.toLowerCase()}">${e(r.priority.toUpperCase())}</span>
+        <span class="badge badge-source">${e(r.source.toUpperCase())}</span>
+        <span class="item-title">${e(r.title)}</span>`;
+      const bodyContent = `<p class="item-desc">${e(r.detail)}</p>`;
+      return buildCard(`rec-${idx}`, headerContent, bodyContent, idx < 3);
+    }).join('');
+  }
 
-        const body = `
-          <p class="item-desc">${e(r.detail)}</p>
-          ${r.ruleObj ? renderWcagGuidance(r.ruleObj) : ''}`;
+  const summarySection = buildSectionAccordion('summary', '1. Executive Summary', '', summaryBodyHtml, true);
+  const a11ySection = buildSectionAccordion('a11y', '2. Accessibility Audit', `${sortedViolations.length} Violations`, a11yBodyContent, true);
+  const manualSection = buildSectionAccordion('manual-review', '3. Manual Review Required', `${incompleteItems.length} Items`, manualBodyContent, true);
+  const perfSection = buildSectionAccordion('perf', '4. Performance Metrics', '', perfBodyContent, true);
+  const seoSection = buildSectionAccordion('seo', '5. SEO & Quality Checks', `${seoFindings.length} Checks`, seoBodyContent, true);
+  const recsSection = buildSectionAccordion('recommendations', '6. Prioritized Recommendations', `${recommendations.length} Action Items`, recsBodyContent, true);
 
-        return buildCard(`rec-${idx}`, header, body, false);
-      }).join('');
-
-  const recsBodyContent = `
-    <p class="section-note">Actionable web quality improvements ordered by priority and estimated impact.</p>
-    <div class="accordion-list">${recsCardsHtml}</div>`;
-
-  const recsSectionHtml = buildSectionAccordion('recommendations', 'Prioritized Recommendations', `${recommendations.length} Actions`, recsBodyContent, true);
-
-  // Section: Footer
   const footerHtml = `
     <footer class="report-footer">
-      <p>
-        Generated by <strong>SiteAudit Pro</strong> by FarhanCodeSpace on ${e(reportDate)}.
-      </p>
-      <p class="footer-sub-text">
-        Accessibility checks powered by local axe-core. Performance metrics provided by Browser API. Built by FarhanCodeSpace.
-      </p>
+      <div>SiteAudit Pro Technical Audit Report • Built by FarhanCodeSpace</div>
+      <div class="footer-sub-text">Generated from local page audit storage</div>
     </footer>`;
 
-  // Assemble Document
   container.innerHTML = `
     ${executiveHeaderHtml}
     ${quickNavHtml}
     ${printToolbarHtml}
-    ${summarySectionHtml}
-    ${a11ySectionHtml}
-    ${manualReviewSectionHtml}
-    ${perfSectionHtml}
-    ${seoSectionHtml}
-    ${recsSectionHtml}
-    ${footerHtml}
-  `;
+    ${summarySection}
+    ${a11ySection}
+    ${manualSection}
+    ${perfSection}
+    ${seoSection}
+    ${recsSection}
+    ${footerHtml}`;
 
-  if (pageTitle) {
-    document.title = 'SiteAudit Pro - ' + pageTitle.slice(0, 80);
-  }
+  attachAccordionListeners(container);
 
-  // Attach Accordion Toggle Handlers & Report Action Handlers
-  initAccordionHandlers();
-  initReportActionHandlers(latestReport);
-}
-
-function initAccordionHandlers() {
-  const headers = document.querySelectorAll('.accordion-header');
-  headers.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const expanded = btn.getAttribute('aria-expanded') === 'true';
-      const targetId = btn.getAttribute('aria-controls');
-      const bodyEl = targetId ? document.getElementById(targetId) : null;
-
-      btn.setAttribute('aria-expanded', !expanded);
-      if (bodyEl) {
-        bodyEl.hidden = expanded;
-      }
-    });
-
-    // Keyboard navigation (Enter & Space supported natively on <button>)
-    btn.addEventListener('keydown', (evt) => {
-      if (evt.key === ' ' || evt.key === 'Enter') {
-        if (evt.key === ' ') evt.preventDefault();
-      }
-    });
-  });
-}
-
-// ── Print DOM State Manager ──────────────────────────────────────────────────
-// Temporarily prepares DOM before printing and restores initial state afterward
-function preparePrintState() {
-  const savedState = {
-    accordions: [],
-    details: []
-  };
-
-  // Save accordion states and expand all
-  document.querySelectorAll('.accordion-header').forEach(btn => {
-    const targetId = btn.getAttribute('aria-controls');
-    const bodyEl = targetId ? document.getElementById(targetId) : null;
-    savedState.accordions.push({
-      btn,
-      bodyEl,
-      expanded: btn.getAttribute('aria-expanded'),
-      hidden: bodyEl ? bodyEl.hidden : null
-    });
-    btn.setAttribute('aria-expanded', 'true');
-    if (bodyEl) {
-      bodyEl.hidden = false;
-    }
-  });
-
-  // Save details states and open all
-  document.querySelectorAll('details.wcag-guidance-box').forEach(det => {
-    savedState.details.push({
-      det,
-      open: det.open
-    });
-    det.open = true;
-  });
-
-  return savedState;
-}
-
-function restorePrintState(savedState) {
-  if (!savedState) return;
-
-  if (savedState.accordions) {
-    savedState.accordions.forEach(({ btn, bodyEl, expanded, hidden }) => {
-      if (btn) btn.setAttribute('aria-expanded', expanded);
-      if (bodyEl && hidden !== null) bodyEl.hidden = hidden;
-    });
-  }
-
-  if (savedState.details) {
-    savedState.details.forEach(({ det, open }) => {
-      if (det) det.open = open;
-    });
-  }
-}
-
-let activePrintSavedState = null;
-
-window.addEventListener('beforeprint', () => {
-  if (!activePrintSavedState) {
-    activePrintSavedState = preparePrintState();
-  }
-});
-
-window.addEventListener('afterprint', () => {
-  if (activePrintSavedState) {
-    restorePrintState(activePrintSavedState);
-    activePrintSavedState = null;
-  }
-});
-
-function initReportActionHandlers(reportData) {
   const printBtn = document.getElementById('printReport');
   if (printBtn) {
-    printBtn.addEventListener('click', () => {
-      const saved = preparePrintState();
-      try {
-        window.print();
-      } finally {
-        setTimeout(() => {
-          restorePrintState(saved);
-        }, 500);
-      }
-    });
+    printBtn.onclick = () => renderPrintDocument(latestReport);
   }
 
-  const downloadBtn = document.getElementById('downloadPdf');
-  if (downloadBtn) {
-    downloadBtn.addEventListener('click', () => {
-      generateAndDownloadPdf(reportData);
-    });
+  const pdfBtn = document.getElementById('downloadPdf');
+  if (pdfBtn) {
+    pdfBtn.onclick = () => downloadPDF(latestReport);
   }
 }
 
-loadAndBuildReport();
+function attachAccordionListeners(container) {
+  const accordionButtons = container.querySelectorAll('.accordion-header');
+  accordionButtons.forEach(btn => {
+    btn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const controlsId = btn.getAttribute('aria-controls');
+      const bodyEl = document.getElementById(controlsId);
+      if (!bodyEl) return;
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', !isExpanded);
+      if (isExpanded) {
+        bodyEl.setAttribute('hidden', '');
+      } else {
+        bodyEl.removeAttribute('hidden');
+      }
+    });
+  });
+}
 
-// ── Direct PDF Generation Implementation ──────────────────────────────────────
-function generateAndDownloadPdf(reportData) {
-  if (!reportData) return;
+// ==============================================================================
+// PART 1 & PART 15: STATIC PRINT DOCUMENT RENDERER
+// ==============================================================================
+function renderPrintDocument(reportData) {
+  const { url, hostname, pageTitle, auditedAt, performance: perf, accessibility, seo, scores } = reportData;
+  const reportDate = new Date(auditedAt).toLocaleString();
+  const sortedViolations = [...(accessibility.violations || [])].sort((a, b) => (IMPACT_ORDER[a.impact] ?? 4) - (IMPACT_ORDER[b.impact] ?? 4));
+  const incompleteItems = accessibility.incomplete || [];
+  const seoFindings = seo.findings || [];
 
-  const jspdfModule = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf : (window.jsPDF ? { jsPDF: window.jsPDF } : null);
-  if (!jspdfModule || !jspdfModule.jsPDF) {
-    console.error('jsPDF library is not loaded');
-    alert('PDF generator library is not loaded.');
-    return;
+  const recommendations = [];
+  sortedViolations.forEach(v => {
+    const priority = v.impact === 'critical' ? 'Critical' : v.impact === 'serious' ? 'High' : v.impact === 'moderate' ? 'Medium' : 'Low';
+    recommendations.push({ priority, source: 'Accessibility', title: v.help || v.id, detail: `${v.nodes ? v.nodes.length : 0} element(s) affected. ${v.description || ''}` });
+  });
+  seoFindings.filter(f => f.category === 'error' || f.category === 'warning').forEach(f => {
+    recommendations.push({ priority: f.category === 'error' ? 'High' : 'Medium', source: 'SEO', title: f.label || 'SEO Recommendation', detail: f.detail || '' });
+  });
+  const priorityOrder = { Critical: 0, High: 1, Medium: 2, Low: 3 };
+  recommendations.sort((a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4));
+
+  const printDiv = document.createElement('div');
+  printDiv.id = 'print-document';
+  printDiv.className = 'report-print-document';
+
+  printDiv.innerHTML = `
+    <div class="print-header">
+      <div class="print-header-top">
+        <div>
+          <div class="print-brand">SiteAudit Pro</div>
+          <div class="print-subbrand">by FarhanCodeSpace</div>
+        </div>
+        <div class="print-doc-title">Technical Audit Report</div>
+      </div>
+      <div class="print-meta-grid">
+        <div class="print-meta-item"><span class="print-meta-label">Audited URL:</span> <span class="print-meta-val">${e(url)}</span></div>
+        <div class="print-meta-item"><span class="print-meta-label">Page Title:</span> <span class="print-meta-val">${e(pageTitle) || 'N/A'}</span></div>
+        <div class="print-meta-item"><span class="print-meta-label">Audit Timestamp:</span> <span class="print-meta-val">${e(reportDate)}</span></div>
+        <div class="print-meta-item"><span class="print-meta-label">Overall Score:</span> <span class="print-meta-val"><strong>${e(scores.overall)}/100 (${e(scoreRatingText(scores.overall))})</strong></span></div>
+      </div>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">1. Executive Summary</div>
+      <div class="print-scores-grid">
+        <div class="print-score-card print-score-${scoreClass(scores.overall).replace('score-', '')}">
+          <div class="print-score-val">${e(scores.overall)}</div>
+          <div class="print-score-lbl">Overall</div>
+        </div>
+        <div class="print-score-card print-score-${scoreClass(scores.accessibility).replace('score-', '')}">
+          <div class="print-score-val">${e(scores.accessibility)}</div>
+          <div class="print-score-lbl">Accessibility</div>
+        </div>
+        <div class="print-score-card print-score-${scoreClass(scores.performance).replace('score-', '')}">
+          <div class="print-score-val">${e(scores.performance)}</div>
+          <div class="print-score-lbl">Performance</div>
+        </div>
+        <div class="print-score-card print-score-${scoreClass(scores.seo).replace('score-', '')}">
+          <div class="print-score-val">${e(scores.seo)}</div>
+          <div class="print-score-lbl">SEO</div>
+        </div>
+      </div>
+      <p class="print-item-desc">Automated audit for <strong>${e(hostname || url)}</strong> conducted on ${e(reportDate)}.</p>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">2. Accessibility Audit (${sortedViolations.length} Violations)</div>
+      ${sortedViolations.length === 0 ? '<p class="print-item-desc">Zero accessibility violations detected.</p>' : sortedViolations.map(v => `
+        <div class="print-card print-finding">
+          <div class="print-item-header">
+            <span class="print-badge print-badge-${e(v.impact || 'minor')}">${e((v.impact || 'minor').toUpperCase())}</span>
+            <span class="print-item-title">${e(v.help || v.id)}</span>
+          </div>
+          <p class="print-item-desc">${e(v.description)}</p>
+          ${v.nodes ? v.nodes.map(n => `
+            <div class="print-code-block">
+              <div style="color: #1e40af; font-weight: 600;">Selector: ${e(n.target ? n.target.join(', ') : '')}</div>
+              ${n.html ? `<div style="color: #334155;">HTML: ${e(n.html)}</div>` : ''}
+            </div>`).join('') : ''}
+        </div>`).join('')}
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">3. Manual Review Required (${incompleteItems.length} Items)</div>
+      ${incompleteItems.length === 0 ? '<p class="print-item-desc">No manual review items identified.</p>' : incompleteItems.map(item => `
+        <div class="print-card print-review-item">
+          <div class="print-item-header">
+            <span class="print-badge print-badge-source">MANUAL REVIEW</span>
+            <span class="print-item-title">${e(item.help || item.id)}</span>
+          </div>
+          <p class="print-item-desc">${e(item.description)}</p>
+        </div>`).join('')}
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">4. Performance Metrics</div>
+      <table class="print-table">
+        <thead><tr><th>Metric</th><th>Measured Value</th><th>Benchmark</th></tr></thead>
+        <tbody>
+          <tr class="print-table-row"><td>Largest Contentful Paint (LCP)</td><td>${perf.lcp ? perf.lcp + ' ms' : 'N/A'}</td><td>&le; 2500 ms</td></tr>
+          <tr class="print-table-row"><td>Cumulative Layout Shift (CLS)</td><td>${perf.cls !== null && perf.cls !== undefined ? perf.cls.toFixed(3) : 'N/A'}</td><td>&le; 0.100</td></tr>
+          <tr class="print-table-row"><td>Total Blocking Time (TBT)</td><td>${perf.tbt ? perf.tbt + ' ms' : 'N/A'}</td><td>&le; 200 ms</td></tr>
+          <tr class="print-table-row"><td>First Contentful Paint (FCP)</td><td>${perf.fcp ? perf.fcp + ' ms' : 'N/A'}</td><td>&le; 1800 ms</td></tr>
+          <tr class="print-table-row"><td>Time to Interactive (TTI)</td><td>${perf.tti ? perf.tti + ' ms' : 'N/A'}</td><td>&le; 3800 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">5. SEO &amp; Quality Checks (${seoFindings.length} Checks)</div>
+      ${seoFindings.length === 0 ? '<p class="print-item-desc">No SEO issues detected.</p>' : seoFindings.map(f => `
+        <div class="print-card print-seo-item">
+          <div class="print-item-header">
+            <span class="print-badge print-badge-${f.category === 'error' ? 'high' : f.category === 'warning' ? 'medium' : 'source'}">${e((f.category || 'info').toUpperCase())}</span>
+            <span class="print-item-title">${e(f.label)}</span>
+          </div>
+          <p class="print-item-desc">${e(f.detail)}</p>
+        </div>`).join('')}
+    </div>
+
+    <div class="print-section">
+      <div class="print-section-title">6. Prioritized Recommendations (${recommendations.length} Action Items)</div>
+      ${recommendations.length === 0 ? '<p class="print-item-desc">No recommendations.</p>' : recommendations.map(r => `
+        <div class="print-card print-recommendation">
+          <div class="print-item-header">
+            <span class="print-badge print-badge-${r.priority.toLowerCase()}">${e(r.priority.toUpperCase())}</span>
+            <span class="print-badge print-badge-source">${e(r.source.toUpperCase())}</span>
+            <span class="print-item-title">${e(r.title)}</span>
+          </div>
+          <p class="print-item-desc">${e(r.detail)}</p>
+        </div>`).join('')}
+    </div>
+
+    <div class="print-footer">
+      <div>SiteAudit Pro Technical Audit Report | Built by FarhanCodeSpace</div>
+    </div>`;
+
+  document.body.appendChild(printDiv);
+
+  function cleanup() {
+    if (printDiv && printDiv.parentNode) {
+      printDiv.parentNode.removeChild(printDiv);
+    }
   }
 
-  const { jsPDF } = jspdfModule;
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  window.addEventListener('afterprint', cleanup, { once: true });
+  window.print();
+  setTimeout(cleanup, 2000);
+}
 
-  // A4 Measurements in points (pt)
-  const pageWidth    = 595.28;
-  const pageHeight   = 841.89;
-  const marginLeft   = 40;
-  const marginRight  = 40;
-  const marginTop    = 40;
-  const marginBottom = 40;
-  const footerHeight = 32;
+// ==============================================================================
+// PART 3 - 12: DIRECT PDF FLOW LAYOUT ENGINE
+// ==============================================================================
+function downloadPDF(reportData) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
 
-  const contentWidth = pageWidth - marginLeft - marginRight; // 515.28
-
-  const PAGE_TOP    = 52;  // Below header on continuation pages
-  const PAGE_BOTTOM = pageHeight - marginBottom - footerHeight; // 769.89 pt
-
-  let y = marginTop;
-  let currentPage = 1;
-
-  // Colors
-  const COLOR_PRIMARY    = [15, 23, 42];     // Dark Navy #0f172a
-  const COLOR_SECONDARY  = [30, 41, 59];     // Slate #1e293b
-  const COLOR_MUTED      = [100, 116, 139];  // Gray #64748b
-  const COLOR_ACCENT     = [14, 165, 233];   // Sky blue #0ea5e9
-  const COLOR_BORDER     = [226, 232, 240];  // Border #e2e8f0
-  const COLOR_BG_LIGHT   = [248, 250, 252];  // #f8fafc
-  const COLOR_BG_HEADER  = [241, 245, 249];  // #f1f5f9
-
-  const COLOR_GOOD = [21, 128, 61];   // Green #15803d
-  const COLOR_MID  = [217, 119, 6];   // Amber #d97706
-  const COLOR_BAD  = [220, 38, 38];   // Red #dc2626
-  const COLOR_INFO = [37, 99, 235];   // Blue #2563eb
-
-  function getScoreColor(score) {
-    if (score >= 90) return COLOR_GOOD;
-    if (score >= 50) return COLOR_MID;
-    return COLOR_BAD;
-  }
-
-  function getScoreRating(score) {
-    if (score >= 90) return 'Good';
-    if (score >= 50) return 'Needs Improvement';
-    return 'Poor';
+  // Load bundled NotoSans Unicode fonts
+  let fontName = 'helvetica';
+  if (window.NOTO_SANS_REGULAR_BASE64) {
+    try {
+      doc.addFileToVFS('NotoSans-Regular.ttf', window.NOTO_SANS_REGULAR_BASE64);
+      doc.addFont('NotoSans-Regular.ttf', 'NotoSans', 'normal');
+      if (window.NOTO_SANS_BOLD_BASE64) {
+        doc.addFileToVFS('NotoSans-Bold.ttf', window.NOTO_SANS_BOLD_BASE64);
+        doc.addFont('NotoSans-Bold.ttf', 'NotoSans', 'bold');
+      } else {
+        doc.addFont('NotoSans-Regular.ttf', 'NotoSans', 'bold');
+      }
+      fontName = 'NotoSans';
+    } catch (_) {
+      fontName = 'helvetica';
+    }
   }
 
   const { url, hostname, pageTitle, auditedAt, performance: perf, accessibility, seo, scores } = reportData;
   const reportDate = new Date(auditedAt).toLocaleString();
+  const cleanHost = (hostname || 'website').replace(/[^a-zA-Z0-9.-]/g, '_');
 
-  let rawHost = hostname || 'report';
-  if (!rawHost && url) {
-    try { rawHost = new URL(url).hostname || 'report'; } catch (_) { rawHost = 'report'; }
+  const pageWidth = doc.internal.pageSize.getWidth();  // 595.28 pt
+  const pageHeight = doc.internal.pageSize.getHeight(); // 841.89 pt
+  const marginLeft = 36;
+  const marginRight = 36;
+  const marginTop = 36;
+  const marginBottom = 40;
+  const contentWidth = pageWidth - marginLeft - marginRight; // 523.28 pt
+  const footerHeight = 30;
+  const headerHeight = 28;
+
+  const CONTENT_TOP = marginTop + headerHeight; // 64 pt
+  const CONTENT_BOTTOM = pageHeight - marginBottom - footerHeight; // 771.89 pt
+
+  let cursorY = marginTop;
+
+  // Colors
+  const C_PRIMARY = [15, 23, 42];      // #0f172a
+  const C_SECONDARY = [51, 65, 85];   // #334155
+  const C_MUTED = [100, 116, 139];    // #64748b
+  const C_BORDER = [203, 213, 225];   // #cbd5e1
+  const C_BG_HEADER = [248, 250, 252];// #f8fafc
+  const C_BAD = [185, 28, 28];        // #b91c1c
+  const C_MID = [180, 83, 9];         // #b45309
+  const C_GOOD = [21, 128, 61];       // #15803d
+  const C_INFO = [3, 105, 161];       // #0369a1
+
+  function setFontStyle(style = 'normal', size = 9, color = C_PRIMARY) {
+    try {
+      doc.setFont(fontName, style);
+    } catch (_) {
+      try {
+        doc.setFont(fontName, 'normal');
+      } catch (e) {
+        doc.setFont('helvetica', style);
+      }
+    }
+    doc.setFontSize(size);
+    doc.setTextColor(...color);
   }
-  const cleanHost = String(rawHost)
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/[^a-z0-9]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '') || 'report';
 
-  // Continuation Header
-  function drawPageHeader() {
-    doc.setFillColor(...COLOR_ACCENT);
-    doc.rect(marginLeft, 18, contentWidth, 2.5, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_PRIMARY);
-    doc.text('SiteAudit Pro', marginLeft, 32);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text(`Technical Audit Report  •  ${cleanHost}`, marginLeft + 72, 32);
-
-    doc.setDrawColor(...COLOR_BORDER);
+  function drawContinuationHeader() {
+    doc.setDrawColor(...C_BORDER);
     doc.setLineWidth(0.5);
-    doc.line(marginLeft, 38, pageWidth - marginRight, 38);
+    doc.line(marginLeft, CONTENT_TOP - 12, pageWidth - marginRight, CONTENT_TOP - 12);
+    setFontStyle('normal', 8, C_MUTED);
+    doc.text(`SiteAudit Pro | Technical Audit Report | ${cleanHost}`, marginLeft, CONTENT_TOP - 16);
+  }
+
+  function startNewPage() {
+    doc.addPage();
+    cursorY = CONTENT_TOP;
+    drawContinuationHeader();
   }
 
   function ensureSpace(neededHeight) {
-    if (y + neededHeight > PAGE_BOTTOM) {
-      doc.addPage();
-      currentPage++;
-      drawPageHeader();
-      y = PAGE_TOP;
-      return true;
+    if (cursorY + neededHeight > CONTENT_BOTTOM) {
+      startNewPage();
     }
-    return false;
   }
 
-  // ── Cover Header (Page 1) ──────────────────────────────────────────────────
-  doc.setFillColor(...COLOR_ACCENT);
-  doc.rect(marginLeft, y, contentWidth, 3.5, 'F');
-  y += 18;
+  function drawSectionHeading(title, badgeText = '') {
+    ensureSpace(28 + 40); // Heading + room for first item below to prevent orphan headings!
+    cursorY += 8;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
-  doc.setTextColor(...COLOR_PRIMARY);
-  doc.text('SiteAudit Pro', marginLeft, y);
+    doc.setFillColor(...C_BG_HEADER);
+    doc.setDrawColor(...C_BORDER);
+    doc.setLineWidth(0.5);
+    doc.rect(marginLeft, cursorY, contentWidth, 24, 'FD');
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text('Built by FarhanCodeSpace', marginLeft + 150, y - 2);
-  y += 18;
+    doc.setFillColor(14, 165, 233);
+    doc.rect(marginLeft, cursorY, 4, 24, 'F');
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.setTextColor(...COLOR_SECONDARY);
-  doc.text('Technical Audit Report', marginLeft, y);
-  y += 12;
+    setFontStyle('bold', 11, C_PRIMARY);
+    doc.text(title, marginLeft + 12, cursorY + 16);
 
-  doc.setDrawColor(...COLOR_BORDER);
-  doc.setLineWidth(0.75);
-  doc.line(marginLeft, y, pageWidth - marginRight, y);
-  y += 14;
+    if (badgeText) {
+      const badgeW = doc.getTextWidth(badgeText) + 12;
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(...C_BORDER);
+      doc.roundedRect(marginLeft + contentWidth - badgeW - 8, cursorY + 4, badgeW, 16, 2, 2, 'FD');
+      setFontStyle('bold', 7.5, C_INFO);
+      doc.text(badgeText, marginLeft + contentWidth - (badgeW / 2) - 8, cursorY + 15, { align: 'center' });
+    }
 
-  // ── Metadata Card (Dynamic Height Calculation) ────────────────────────────
-  doc.setFontSize(8.5);
-  const metaLabelX = marginLeft + 12;
-  const metaValueX = marginLeft + 92;
-  const metaValueW = contentWidth - 104;
+    cursorY += 30;
+  }
 
-  const urlText    = url || 'N/A';
-  const titleText  = pageTitle || 'No title detected';
+  // Draw Badge Primitive
+  function drawBadge(text, bgCol, textCol, x, y, h = 14) {
+    setFontStyle('bold', 7);
+    const tw = doc.getTextWidth(text);
+    const bw = tw + 10;
+    doc.setFillColor(...bgCol);
+    doc.roundedRect(x, y, bw, h, 2, 2, 'F');
+    doc.setTextColor(...textCol);
+    doc.text(text, x + (bw / 2), y + 9.5, { align: 'center' });
+    return bw;
+  }
 
-  const urlWrapped   = doc.splitTextToSize(urlText, metaValueW);
-  const titleWrapped = doc.splitTextToSize(titleText, metaValueW);
+  // PART 4: Dynamic Badge & Title Alignment Primitive
+  function drawBadgeRow({ leftBadges = [], title = '', rightMeta = '', y }) {
+    let currentX = marginLeft + 8;
 
-  const metaLineH = 12;
-  const metaPad   = 10;
-  const metaBoxH  = metaPad + (urlWrapped.length * metaLineH) + 4 + (titleWrapped.length * metaLineH) + 4 + metaLineH + metaPad;
+    leftBadges.forEach(b => {
+      const bw = drawBadge(b.text, b.bg, b.color, currentX, y + 6);
+      currentX += bw + 6;
+    });
 
-  doc.setFillColor(...COLOR_BG_LIGHT);
-  doc.setDrawColor(...COLOR_BORDER);
-  doc.setLineWidth(0.6);
-  doc.roundedRect(marginLeft, y, contentWidth, metaBoxH, 4, 4, 'FD');
+    let rightW = 0;
+    if (rightMeta) {
+      setFontStyle('normal', 7.5, C_MUTED);
+      rightW = doc.getTextWidth(rightMeta) + 8;
+      doc.text(rightMeta, marginLeft + contentWidth - rightW - 8, y + 16);
+    }
 
-  let metaY = y + metaPad + 9;
+    const titleLeftX = currentX;
+    const availTitleW = (marginLeft + contentWidth - rightW - 8) - titleLeftX - 6;
 
-  // URL Row
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLOR_SECONDARY);
-  doc.text('Audited URL:', metaLabelX, metaY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(urlWrapped, metaValueX, metaY);
-  metaY += urlWrapped.length * metaLineH + 4;
+    setFontStyle('bold', 9.5, C_PRIMARY);
+    const titleLines = doc.splitTextToSize(title, Math.max(100, availTitleW));
+    doc.text(titleLines, titleLeftX, y + 16);
 
-  // Page Title Row
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLOR_SECONDARY);
-  doc.text('Page Title:', metaLabelX, metaY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(titleWrapped, metaValueX, metaY);
-  metaY += titleWrapped.length * metaLineH + 4;
+    const titleH = titleLines.length * 11;
+    return Math.max(26, 8 + titleH);
+  }
 
-  // Timestamp Row
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLOR_SECONDARY);
-  doc.text('Audit Timestamp:', metaLabelX, metaY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(reportDate, metaValueX, metaY);
+  // REUSABLE TABLE ENGINE (PART 8)
+  function drawTable({ headers = [], rows = [], colWidths = [] }) {
+    const totalW = colWidths.reduce((a, b) => a + b, 0);
+    const scale = contentWidth / totalW;
+    const widths = colWidths.map(w => w * scale);
 
-  y += metaBoxH + 16;
+    function drawHeaderRow() {
+      ensureSpace(20);
+      let curX = marginLeft;
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(...C_BORDER);
+      doc.setLineWidth(0.5);
+      doc.rect(marginLeft, cursorY, contentWidth, 18, 'FD');
 
-  // ── Executive Score Cards ──────────────────────────────────────────────────
-  ensureSpace(72);
+      headers.forEach((h, i) => {
+        setFontStyle('bold', 7.5, C_SECONDARY);
+        doc.text(h.toUpperCase(), curX + 6, cursorY + 12);
+        curX += widths[i];
+      });
+      cursorY += 18;
+    }
 
-  const cardGap = 10;
-  const cardWidth = (contentWidth - cardGap * 3) / 4;
-  const cardHeight = 60;
+    drawHeaderRow();
 
+    rows.forEach((r, rIdx) => {
+      const cellLineLists = r.map((cellText, colIdx) => {
+        setFontStyle('normal', 8, C_PRIMARY);
+        return doc.splitTextToSize(String(cellText || ''), widths[colIdx] - 12);
+      });
+
+      const maxLines = Math.max(1, ...cellLineLists.map(l => l.length));
+      const rowH = Math.max(18, 8 + (maxLines * 10));
+
+      if (cursorY + rowH > CONTENT_BOTTOM) {
+        startNewPage();
+        drawHeaderRow();
+      }
+
+      const isEven = rIdx % 2 === 0;
+      doc.setFillColor(isEven ? 255 : 250, isEven ? 255 : 251, isEven ? 255 : 253);
+      doc.setDrawColor(...C_BORDER);
+      doc.setLineWidth(0.4);
+      doc.rect(marginLeft, cursorY, contentWidth, rowH, 'FD');
+
+      let curX = marginLeft;
+      r.forEach((_, colIdx) => {
+        const lines = cellLineLists[colIdx];
+        setFontStyle(colIdx === 0 ? 'bold' : 'normal', 8, colIdx === 0 ? C_PRIMARY : C_SECONDARY);
+        doc.text(lines, curX + 6, cursorY + 12);
+        curX += widths[colIdx];
+      });
+
+      cursorY += rowH;
+    });
+
+    cursorY += 8;
+  }
+
+  // 1. HEADER & METADATA & EXECUTIVE SCORES
+  ensureSpace(120);
+
+  // Document Brand Header
+  setFontStyle('bold', 18, C_PRIMARY);
+  doc.text('SiteAudit Pro', marginLeft, cursorY + 20);
+  setFontStyle('normal', 9, C_MUTED);
+  doc.text('by FarhanCodeSpace', marginLeft, cursorY + 32);
+
+  setFontStyle('bold', 14, C_INFO);
+  doc.text('Technical Audit Report', pageWidth - marginRight, cursorY + 20, { align: 'right' });
+
+  cursorY += 42;
+
+  // Metadata Grid Box
+  doc.setFillColor(...C_BG_HEADER);
+  doc.setDrawColor(...C_BORDER);
+  doc.setLineWidth(0.5);
+  doc.rect(marginLeft, cursorY, contentWidth, 38, 'FD');
+
+  setFontStyle('bold', 8, C_MUTED);
+  doc.text('AUDITED URL:', marginLeft + 8, cursorY + 14);
+  doc.text('PAGE TITLE:', marginLeft + 8, cursorY + 28);
+  doc.text('AUDIT DATE:', marginLeft + 280, cursorY + 14);
+  doc.text('OVERALL SCORE:', marginLeft + 280, cursorY + 28);
+
+  setFontStyle('normal', 8, C_PRIMARY);
+  const urlTrunc = url.length > 55 ? url.substring(0, 52) + '...' : url;
+  const titleTrunc = (pageTitle || 'N/A').length > 45 ? (pageTitle || '').substring(0, 42) + '...' : (pageTitle || 'N/A');
+
+  doc.text(urlTrunc, marginLeft + 80, cursorY + 14);
+  doc.text(titleTrunc, marginLeft + 80, cursorY + 28);
+  doc.text(reportDate, marginLeft + 360, cursorY + 14);
+  setFontStyle('bold', 8, scores.overall >= 90 ? C_GOOD : scores.overall >= 50 ? C_MID : C_BAD);
+  doc.text(`${scores.overall}/100 (${scoreRatingText(scores.overall)})`, marginLeft + 360, cursorY + 28);
+
+  cursorY += 48;
+
+  // Executive Score Cards Row
+  ensureSpace(50);
+  const cardW = (contentWidth - 24) / 4;
   const scoreItems = [
-    { label: 'Overall Score', score: scores.overall },
-    { label: 'Accessibility', score: scores.accessibility },
-    { label: 'Performance', score: scores.performance },
-    { label: 'SEO & Quality', score: scores.seo }
+    { lbl: 'Overall Score', val: scores.overall, cat: scoreClass(scores.overall) },
+    { lbl: 'Accessibility', val: scores.accessibility, cat: scoreClass(scores.accessibility) },
+    { lbl: 'Performance', val: scores.performance, cat: scoreClass(scores.performance) },
+    { lbl: 'SEO Quality', val: scores.seo, cat: scoreClass(scores.seo) }
   ];
 
   scoreItems.forEach((item, idx) => {
-    const cardX = marginLeft + idx * (cardWidth + cardGap);
-    const color = getScoreColor(item.score);
-    const rating = getScoreRating(item.score);
+    const cx = marginLeft + idx * (cardW + 8);
+    let sColor = C_GOOD;
+    if (item.cat === 'score-mid') sColor = C_MID;
+    if (item.cat === 'score-bad') sColor = C_BAD;
 
     doc.setFillColor(255, 255, 255);
-    doc.setDrawColor(...COLOR_BORDER);
-    doc.setLineWidth(0.6);
-    doc.roundedRect(cardX, y, cardWidth, cardHeight, 4, 4, 'FD');
+    doc.setDrawColor(...C_BORDER);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(cx, cursorY, cardW, 44, 3, 3, 'FD');
 
-    doc.setFillColor(...color);
-    doc.rect(cardX, y, cardWidth, 3, 'F');
+    doc.setFillColor(...sColor);
+    doc.rect(cx, cursorY, 4, 44, 'F');
 
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(22);
-    doc.setTextColor(...color);
-    doc.text(String(item.score), cardX + cardWidth / 2, y + 24, { align: 'center' });
+    setFontStyle('bold', 18, sColor);
+    doc.text(String(item.val), cx + (cardW / 2) + 2, cursorY + 22, { align: 'center' });
 
-    doc.setFontSize(8.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...color);
-    doc.text(rating, cardX + cardWidth / 2, y + 38, { align: 'center' });
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text(item.label, cardX + cardWidth / 2, y + 51, { align: 'center' });
+    setFontStyle('bold', 7.5, C_MUTED);
+    doc.text(item.lbl.toUpperCase(), cx + (cardW / 2) + 2, cursorY + 34, { align: 'center' });
   });
 
-  y += cardHeight + 18;
+  cursorY += 56;
 
-  let _sectionCount = 0;
-
-  function drawSectionHeading(title, badgeText = '') {
-    if (_sectionCount > 0) y += 12;
-    _sectionCount++;
-
-    ensureSpace(38);
-
-    doc.setFillColor(...COLOR_BG_HEADER);
-    doc.setDrawColor(...COLOR_BORDER);
-    doc.setLineWidth(0.5);
-    doc.rect(marginLeft, y, contentWidth, 24, 'FD');
-
-    doc.setFillColor(...COLOR_ACCENT);
-    doc.rect(marginLeft, y, 4, 24, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11.5);
-    doc.setTextColor(...COLOR_PRIMARY);
-    doc.text(title, marginLeft + 12, y + 16);
-
-    if (badgeText) {
-      const titleW = doc.getTextWidth(title);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.setTextColor(...COLOR_MUTED);
-      doc.text(`— ${badgeText}`, marginLeft + 12 + titleW + 6, y + 16);
-    }
-
-    y += 24 + 10;
-  }
-
-  // 1. Executive Summary
+  // 2. EXECUTIVE SUMMARY
   drawSectionHeading('1. Executive Summary');
 
   ensureSpace(40);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(...COLOR_SECONDARY);
+  setFontStyle('normal', 8.5, C_SECONDARY);
+  const summaryNarrative = `Automated technical quality audit performed on ${hostname || url} on ${reportDate}. Overall audit rating is ${scoreRatingText(scores.overall)} (${scores.overall}/100). The page was evaluated across Web Content Accessibility Guidelines (WCAG 2.1 AA), Core Web Vitals performance benchmarks, and search engine optimization standards.`;
+  const summaryLines = doc.splitTextToSize(summaryNarrative, contentWidth);
+  doc.text(summaryLines, marginLeft, cursorY);
+  cursorY += summaryLines.length * 11 + 12;
 
-  const hostDisp = hostname || url || 'page';
-  const overviewText = `This technical report details the automated quality audit conducted on ${hostDisp} on ${reportDate}. The overall page quality rating is ${getScoreRating(scores.overall)} with a score of ${scores.overall}/100 based on local axe-core accessibility analysis, browser Performance API timing metrics, and automated SEO rule evaluations.`;
-
-  const summaryLines = doc.splitTextToSize(overviewText, contentWidth);
-  doc.text(summaryLines, marginLeft, y);
-  y += summaryLines.length * 12 + 10;
-
-  ensureSpace(48);
-  doc.setFillColor(...COLOR_BG_LIGHT);
-  doc.setDrawColor(...COLOR_BORDER);
-  doc.setLineWidth(0.5);
-  doc.roundedRect(marginLeft, y, contentWidth, 42, 4, 4, 'FD');
-
-  const highlightY = y + 15;
-  const hColW = contentWidth / 3;
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...COLOR_PRIMARY);
-  doc.text('Accessibility:', marginLeft + 10, highlightY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(`${accessibility.violationCount} violations, ${accessibility.incompleteCount} review items`, marginLeft + 10, highlightY + 13);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLOR_PRIMARY);
-  doc.text('Performance:', marginLeft + hColW, highlightY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  const fcpDisp = perf.fcp !== null ? `${perf.fcp} ms` : 'N/A';
-  const lcpDisp = perf.lcp !== null ? `${perf.lcp} ms` : 'N/A';
-  doc.text(`FCP: ${fcpDisp} | LCP: ${lcpDisp}`, marginLeft + hColW, highlightY + 13);
-
-  const seoErrCount = (seo.findings || []).filter(f => f.category === 'error').length;
-  const seoWarnCount = (seo.findings || []).filter(f => f.category === 'warning').length;
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLOR_PRIMARY);
-  doc.text('SEO Findings:', marginLeft + hColW * 2, highlightY);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(`${seoErrCount} errors, ${seoWarnCount} warnings`, marginLeft + hColW * 2, highlightY + 13);
-
-  y += 50;
-
-  // Methodology Note Container (Dynamic height calculation)
-  const methLines = doc.splitTextToSize('Accessibility 35% (axe-core) • Performance 35% (Browser Performance API) • SEO & Quality 30% (automated rule evaluation)', contentWidth - 85);
-  const noteLines = doc.splitTextToSize('Automated scans evaluate key WCAG requirements; manual testing is recommended for full compliance.', contentWidth - 20);
-
-  const methBoxH = 10 + (methLines.length * 11) + 4 + (noteLines.length * 10) + 8;
-  ensureSpace(methBoxH + 10);
-
-  doc.setFillColor(240, 249, 255);
-  doc.setDrawColor(186, 230, 253);
-  doc.setLineWidth(0.5);
-  doc.roundedRect(marginLeft, y, contentWidth, methBoxH, 3, 3, 'FD');
-
-  let methY = y + 11;
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.setTextColor(...COLOR_SECONDARY);
-  doc.text('Methodology:', marginLeft + 10, methY);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(methLines, marginLeft + 75, methY);
-  methY += methLines.length * 11 + 4;
-
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(7.5);
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text(noteLines, marginLeft + 10, methY);
-
-  y += methBoxH + 14;
-
-  // 2. Accessibility
-  const sortedViolations = [...(accessibility.violations || [])].sort(
-    (a, b) => (IMPACT_ORDER[a.impact] ?? 4) - (IMPACT_ORDER[b.impact] ?? 4)
-  );
-
-  drawSectionHeading('2. Accessibility (axe-core)', `${accessibility.violationCount} Violations`);
+  // 3. ACCESSIBILITY FINDINGS (ATOMIC FLOW ENGINE - PART 5)
+  const sortedViolations = [...(accessibility.violations || [])].sort((a, b) => (IMPACT_ORDER[a.impact] ?? 4) - (IMPACT_ORDER[b.impact] ?? 4));
+  drawSectionHeading('2. Accessibility Audit', `${sortedViolations.length} Violations`);
 
   if (sortedViolations.length === 0) {
-    ensureSpace(25);
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text('No automated accessibility violations detected.', marginLeft, y);
-    y += 20;
+    ensureSpace(20);
+    setFontStyle('italic', 8.5, C_MUTED);
+    doc.text('Zero automated accessibility violations detected.', marginLeft, cursorY);
+    cursorY += 20;
   } else {
     sortedViolations.forEach((v) => {
-      const helpWrapped = doc.splitTextToSize(v.help || v.id || 'Rule Violation', contentWidth - 140);
-      const descLines   = doc.splitTextToSize(v.description || '', contentWidth - 24);
-      
-      const headerH = Math.max(22, helpWrapped.length * 11 + 8);
-      const descH   = descLines.length * 11 + 6;
-      
-      let wcagH = 0;
-      let wcagText = '';
-      if (Array.isArray(v.wcag) && v.wcag.length > 0) {
-        wcagText = `WCAG Criteria: ${v.wcag.join(', ')}`;
-        const wcagLines = doc.splitTextToSize(wcagText, contentWidth - 24);
-        wcagH = wcagLines.length * 10 + 6;
-      }
+      const impact = v.impact || 'minor';
+      let impBg = [224, 242, 254];
+      let impCol = C_INFO;
+      if (impact === 'critical' || impact === 'serious') { impBg = [254, 226, 226]; impCol = C_BAD; }
+      else if (impact === 'moderate') { impBg = [254, 243, 199]; impCol = C_MID; }
 
-      // Check space for card header + description
-      ensureSpace(headerH + descH + wcagH + 16);
+      const descLines = doc.splitTextToSize(v.description || '', contentWidth - 20);
+      const descH = descLines.length * 10;
 
-      const cardStartY = y;
-      let badgeColor = COLOR_MUTED;
-      if (v.impact === 'critical' || v.impact === 'serious') badgeColor = COLOR_BAD;
-      else if (v.impact === 'moderate') badgeColor = COLOR_MID;
+      // Affected node blocks
+      const nodeBlocks = (v.nodes || []).map(n => {
+        const selLines = doc.splitTextToSize(`Selector: ${n.target ? n.target.join(', ') : ''}`, contentWidth - 32);
+        const htmlLines = n.html ? doc.splitTextToSize(`HTML: ${n.html}`, contentWidth - 32) : [];
+        const h = 12 + (selLines.length * 9) + (htmlLines.length > 0 ? (htmlLines.length * 9) + 4 : 0);
+        return { selLines, htmlLines, h };
+      });
 
-      doc.setFillColor(...COLOR_BG_LIGHT);
-      doc.setDrawColor(...COLOR_BORDER);
+      const totalNodesH = nodeBlocks.reduce((acc, nb) => acc + nb.h + 4, 0);
+
+      // Measure total item height
+      const totalItemH = 34 + descH + (totalNodesH > 0 ? totalNodesH + 12 : 0) + 12;
+
+      // If item fits cleanly on page, draw whole; else start fresh or split node blocks
+      ensureSpace(Math.min(totalItemH, 120));
+
+      const cardStartY = cursorY;
+      const cardActualH = Math.min(totalItemH, CONTENT_BOTTOM - cardStartY);
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...C_BORDER);
       doc.setLineWidth(0.5);
-      doc.roundedRect(marginLeft, cardStartY, contentWidth, headerH, 3, 3, 'FD');
+      doc.roundedRect(marginLeft, cardStartY, contentWidth, cardActualH, 3, 3, 'FD');
 
-      doc.setFillColor(...badgeColor);
-      doc.roundedRect(marginLeft + 8, cardStartY + 4, 52, 14, 2, 2, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7.5);
-      doc.setTextColor(255, 255, 255);
-      doc.text((v.impact || 'rule').toUpperCase(), marginLeft + 34, cardStartY + 14, { align: 'center' });
+      doc.setFillColor(...impCol);
+      doc.rect(marginLeft, cardStartY, 4, cardActualH, 'F');
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(...COLOR_PRIMARY);
-      doc.text(helpWrapped, marginLeft + 66, cardStartY + 14);
+      const headerH = drawBadgeRow({
+        leftBadges: [{ text: impact.toUpperCase(), bg: impBg, color: impCol }],
+        title: v.help || v.id,
+        rightMeta: `(${v.nodes ? v.nodes.length : 0} affected)`,
+        y: cardStartY
+      });
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.setTextColor(...COLOR_MUTED);
-      doc.text(`${v.affectedCount || 0} element(s)`, pageWidth - marginRight - 10, cardStartY + 14, { align: 'right' });
+      let contentY = cardStartY + headerH + 4;
 
-      y += headerH + 6;
+      setFontStyle('normal', 8, C_SECONDARY);
+      doc.text(descLines, marginLeft + 10, contentY);
+      contentY += descH + 8;
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
-      doc.setTextColor(...COLOR_SECONDARY);
-      doc.text(descLines, marginLeft + 8, y);
-      y += descH;
+      if (nodeBlocks.length > 0) {
+        setFontStyle('bold', 7.5, C_MUTED);
+        doc.text('AFFECTED ELEMENTS:', marginLeft + 10, contentY);
+        contentY += 10;
 
-      if (wcagH > 0) {
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8);
-        doc.setTextColor(...COLOR_MUTED);
-        const wcagLines = doc.splitTextToSize(wcagText, contentWidth - 24);
-        doc.text(wcagLines, marginLeft + 8, y);
-        y += wcagH;
-      }
-
-      // Draw Affected Element Node Blocks (Selector & HTML Snippets)
-      const sampleNodes = (v.nodes || []).slice(0, 3);
-      if (sampleNodes.length > 0) {
-        sampleNodes.forEach(n => {
-          if (n.selector) {
-            const selLines = doc.splitTextToSize(`Selector: ${n.selector}`, contentWidth - 28);
-            const selH = selLines.length * 10 + 6;
-            ensureSpace(selH + 4);
-
-            doc.setFillColor(248, 250, 252);
-            doc.setDrawColor(226, 232, 240);
-            doc.setLineWidth(0.4);
-            doc.rect(marginLeft + 8, y, contentWidth - 16, selH, 'FD');
-
-            doc.setFont('courier', 'bold');
-            doc.setFontSize(7.5);
-            doc.setTextColor(30, 64, 175);
-            doc.text(selLines, marginLeft + 14, y + 9);
-            y += selH + 4;
+        nodeBlocks.forEach(nb => {
+          if (contentY + nb.h > CONTENT_BOTTOM - 10) {
+            startNewPage();
+            contentY = cursorY + 10;
           }
-          if (n.html) {
-            const htmlLines = doc.splitTextToSize(`Snippet: ${n.html}`, contentWidth - 28);
-            const htmlH = htmlLines.length * 9 + 6;
-            ensureSpace(htmlH + 4);
 
-            doc.setFillColor(248, 250, 252);
-            doc.setDrawColor(226, 232, 240);
-            doc.setLineWidth(0.4);
-            doc.rect(marginLeft + 8, y, contentWidth - 16, htmlH, 'FD');
+          doc.setFillColor(248, 250, 252);
+          doc.setDrawColor(...C_BORDER);
+          doc.setLineWidth(0.4);
+          doc.rect(marginLeft + 10, contentY, contentWidth - 20, nb.h, 'FD');
 
-            doc.setFont('courier', 'normal');
-            doc.setFontSize(7);
-            doc.setTextColor(71, 85, 105);
-            doc.text(htmlLines, marginLeft + 14, y + 9);
-            y += htmlH + 4;
+          setFontStyle('bold', 7.5, [30, 64, 175]);
+          doc.text(nb.selLines, marginLeft + 14, contentY + 10);
+
+          if (nb.htmlLines.length > 0) {
+            const htmlY = contentY + 10 + (nb.selLines.length * 9);
+            setFontStyle('normal', 7, C_SECONDARY);
+            doc.text(nb.htmlLines, marginLeft + 14, htmlY);
           }
+
+          contentY += nb.h + 4;
         });
       }
 
-      y += 8;
+      cursorY = Math.max(cardStartY + cardActualH + 8, contentY + 6);
     });
   }
 
-  // 3. Manual Review
-  drawSectionHeading('3. Manual Review Items', `${accessibility.incompleteCount} Items`);
+  // 4. MANUAL REVIEW ITEMS
+  const incompleteItems = accessibility.incomplete || [];
+  drawSectionHeading('3. Manual Review Required', `${incompleteItems.length} Items`);
 
-  if (!accessibility.incomplete || accessibility.incomplete.length === 0) {
-    ensureSpace(25);
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text('No accessibility items currently require manual review.', marginLeft, y);
-    y += 24;
+  if (incompleteItems.length === 0) {
+    ensureSpace(20);
+    setFontStyle('italic', 8.5, C_MUTED);
+    doc.text('No manual review items identified.', marginLeft, cursorY);
+    cursorY += 20;
   } else {
-    accessibility.incomplete.forEach((v, idx) => {
-      const helpWrapped = doc.splitTextToSize(v.help || v.id || 'Manual Review Item', contentWidth - 110);
-      const descLines   = doc.splitTextToSize(v.description || '', contentWidth - 24);
-      const cardH = Math.max(32, 22 + helpWrapped.length * 11 + descLines.length * 10 + 8);
+    incompleteItems.forEach(item => {
+      const descLines = doc.splitTextToSize(item.description || '', contentWidth - 20);
+      const descH = descLines.length * 10;
+      const cardH = 34 + descH;
 
       ensureSpace(cardH + 6);
 
-      const cStartY = y;
+      const cardStartY = cursorY;
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...C_BORDER);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(marginLeft, cardStartY, contentWidth, cardH, 3, 3, 'FD');
 
-      doc.setFillColor(idx % 2 === 0 ? 252 : 248, idx % 2 === 0 ? 252 : 250, idx % 2 === 0 ? 255 : 253);
-      doc.setDrawColor(...COLOR_BORDER);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(marginLeft, cStartY, contentWidth, cardH, 3, 3, 'FD');
+      doc.setFillColor(...C_MUTED);
+      doc.rect(marginLeft, cardStartY, 4, cardH, 'F');
 
-      doc.setFillColor(...COLOR_INFO);
-      doc.rect(marginLeft, cStartY, 4, cardH, 'F');
+      const headerH = drawBadgeRow({
+        leftBadges: [{ text: 'MANUAL REVIEW', bg: [241, 245, 249], color: C_MUTED }],
+        title: item.help || item.id,
+        y: cardStartY
+      });
 
-      doc.setFillColor(...COLOR_INFO);
-      doc.roundedRect(marginLeft + 10, cStartY + 7, 72, 14, 2, 2, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(255, 255, 255);
-      doc.text('NEEDS REVIEW', marginLeft + 46, cStartY + 16, { align: 'center' });
+      setFontStyle('normal', 8, C_SECONDARY);
+      doc.text(descLines, marginLeft + 10, cardStartY + headerH + 4);
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(...COLOR_MUTED);
-      doc.text(`${v.affectedCount || 0} element(s)`, pageWidth - marginRight - 10, cStartY + 16, { align: 'right' });
-
-      let insideY = cStartY + 10 + 14;
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9);
-      doc.setTextColor(...COLOR_PRIMARY);
-      doc.text(helpWrapped, marginLeft + 10, insideY);
-      insideY += helpWrapped.length * 11 + 4;
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(...COLOR_SECONDARY);
-      doc.text(descLines, marginLeft + 10, insideY);
-
-      y = cStartY + cardH + 8;
+      cursorY = cardStartY + cardH + 6;
     });
   }
 
-  // 4. Performance
-  drawSectionHeading('4. Performance (Browser API)', `Score: ${scores.performance}`);
+  // 5. PERFORMANCE METRICS
+  drawSectionHeading('4. Performance Metrics');
 
-  ensureSpace(20);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text('Metrics captured via the browser Navigation & Resource Timing APIs during the audited session.', marginLeft, y);
-  y += 14;
+  drawTable({
+    headers: ['Metric Name', 'Measured Value', 'Benchmark Standard'],
+    rows: [
+      ['Largest Contentful Paint (LCP)', perf.lcp ? perf.lcp + ' ms' : 'N/A', '<= 2500 ms (Good)'],
+      ['Cumulative Layout Shift (CLS)', perf.cls !== null && perf.cls !== undefined ? perf.cls.toFixed(3) : 'N/A', '<= 0.100 (Good)'],
+      ['Total Blocking Time (TBT)', perf.tbt ? perf.tbt + ' ms' : 'N/A', '<= 200 ms (Good)'],
+      ['First Contentful Paint (FCP)', perf.fcp ? perf.fcp + ' ms' : 'N/A', '<= 1800 ms (Good)'],
+      ['Time to Interactive (TTI)', perf.tti ? perf.tti + ' ms' : 'N/A', '<= 3800 ms (Good)']
+    ],
+    colWidths: [200, 160, 163]
+  });
 
-  // Multi-Page Table Component with Header Repeating
-  function renderTable(headers, colWidths, rows) {
-    const numCols = headers.length;
-    const actualColWidths = colWidths || headers.map(() => contentWidth / numCols);
-
-    const hdrH = 18;
-    const cellPadV = 5;
-    const lineH = 10;
-
-    function drawTableHeader() {
-      doc.setFillColor(...COLOR_PRIMARY);
-      doc.rect(marginLeft, y, contentWidth, hdrH, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8);
-      doc.setTextColor(255, 255, 255);
-      let curX = marginLeft;
-      headers.forEach((h, i) => {
-        doc.text(String(h), curX + 6, y + 12);
-        curX += actualColWidths[i];
-      });
-      y += hdrH;
-    }
-
-    ensureSpace(hdrH + 24);
-    drawTableHeader();
-
-    rows.forEach((row, rIdx) => {
-      const cellWrapped = row.map((cell, cIdx) =>
-        doc.splitTextToSize(String(cell != null ? cell : 'N/A'), actualColWidths[cIdx] - 12)
-      );
-      const maxLines = Math.max(...cellWrapped.map(lines => lines.length), 1);
-      const rh = Math.max(maxLines * lineH + cellPadV * 2, 18);
-
-      if (ensureSpace(rh)) {
-        drawTableHeader();
-      }
-
-      doc.setFillColor(rIdx % 2 === 0 ? 255 : 248, rIdx % 2 === 0 ? 255 : 250, rIdx % 2 === 0 ? 255 : 252);
-      doc.setDrawColor(...COLOR_BORDER);
-      doc.setLineWidth(0.4);
-      doc.rect(marginLeft, y, contentWidth, rh, 'FD');
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(...COLOR_SECONDARY);
-
-      let curX = marginLeft;
-      cellWrapped.forEach((lines, cIdx) => {
-        doc.text(lines, curX + 6, y + cellPadV + lineH * 0.75);
-        curX += actualColWidths[cIdx];
-      });
-
-      y += rh;
-    });
-
-    y += 10;
-  }
-
-  function renderSubHeading(label) {
-    ensureSpace(26);
-    doc.setFillColor(241, 245, 249);
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.4);
-    doc.rect(marginLeft, y, contentWidth, 16, 'FD');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_SECONDARY);
-    doc.text(label, marginLeft + 8, y + 11);
-    y += 16 + 6;
-  }
-
-  renderSubHeading('Core Web Vitals & Key Timings');
-
-  const fmtMsVal = v => v !== null && v !== undefined ? `${v} ms` : 'N/A';
-  const cwvRows = [
-    ['First Contentful Paint (FCP)', fmtMsVal(perf.fcp), perf.fcp !== null && perf.fcp <= 1800 ? 'Good' : 'Needs Improvement', 'Good <= 1800 ms'],
-    ['Largest Contentful Paint (LCP)', fmtMsVal(perf.lcp), perf.lcp !== null && perf.lcp <= 2500 ? 'Good' : 'Needs Improvement', 'Good <= 2500 ms'],
-    ['Cumulative Layout Shift (CLS)', perf.cls !== null && perf.cls !== undefined ? String(perf.cls) : 'N/A', perf.cls !== null && perf.cls <= 0.1 ? 'Good' : 'Needs Improvement', 'Good <= 0.1'],
-    ['Time to First Byte (TTFB)', fmtMsVal(perf.ttfb), perf.ttfb !== null && perf.ttfb <= 800 ? 'Good' : 'Needs Improvement', 'Good <= 800 ms'],
-    ['DOM Content Loaded', fmtMsVal(perf.dcl), 'Standard', 'N/A'],
-    ['Page Load Complete', fmtMsVal(perf.load), 'Standard', 'N/A'],
-  ];
-
-  renderTable(['Metric Name', 'Measured Value', 'Rating', 'Benchmark'], null, cwvRows);
-
-  renderSubHeading('Resource Transfer Breakdown');
-  y -= 2;
-
-  const totalResKB = (perf.jsKB || 0) + (perf.cssKB || 0) + (perf.imgKB || 0) + (perf.fontKB || 0);
-  const fmtKBVal = v => v !== null && v !== undefined ? (v >= 1024 ? `${(v / 1024).toFixed(1)} MB` : `${v} KB`) : 'N/A';
-
-  const resRows = [
-    ['JavaScript', fmtKBVal(perf.jsKB), totalResKB > 0 ? `${Math.round(((perf.jsKB || 0) / totalResKB) * 100)}%` : '0%'],
-    ['CSS Stylesheets', fmtKBVal(perf.cssKB), totalResKB > 0 ? `${Math.round(((perf.cssKB || 0) / totalResKB) * 100)}%` : '0%'],
-    ['Images', fmtKBVal(perf.imgKB), totalResKB > 0 ? `${Math.round(((perf.imgKB || 0) / totalResKB) * 100)}%` : '0%'],
-    ['Fonts', fmtKBVal(perf.fontKB), totalResKB > 0 ? `${Math.round(((perf.fontKB || 0) / totalResKB) * 100)}%` : '0%'],
-    ['Total Transfer Size', fmtKBVal(totalResKB), '100%']
-  ];
-
-  renderTable(['Resource Type', 'Transfer Size', 'Percentage'], null, resRows);
-
-  if (Array.isArray(perf.largeResources) && perf.largeResources.length > 0) {
-    renderSubHeading('Large Resources (> 100 KB)');
-    y -= 2;
-
-    const largeRows = perf.largeResources.slice(0, 15).map(r => [
-      r.url || 'N/A',
-      r.type || 'resource',
-      `${r.sizeKB} KB`
-    ]);
-
-    const largeColWidths = [contentWidth * 0.65, contentWidth * 0.18, contentWidth * 0.17];
-    renderTable(['Resource URL', 'Type', 'Size'], largeColWidths, largeRows);
-  }
-
-  // 5. SEO
-  drawSectionHeading('5. SEO & Page Structure', `Score: ${scores.seo}`);
-
+  // 6. SEO FINDINGS (PART 6)
   const seoFindings = seo.findings || [];
-  const SEO_CAT_ORDER = { error: 0, warning: 1, info: 2, pass: 3 };
-  const sortedSeo = [...seoFindings].sort((a, b) => (SEO_CAT_ORDER[a.category] ?? 4) - (SEO_CAT_ORDER[b.category] ?? 4));
+  drawSectionHeading('5. SEO & Quality Checks', `${seoFindings.length} Checks`);
 
-  if (sortedSeo.length === 0) {
-    ensureSpace(25);
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text('No SEO findings recorded.', marginLeft, y);
-    y += 24;
+  if (seoFindings.length === 0) {
+    ensureSpace(20);
+    setFontStyle('italic', 8.5, C_MUTED);
+    doc.text('No SEO or quality issues detected.', marginLeft, cursorY);
+    cursorY += 20;
   } else {
-    sortedSeo.forEach((f, idx) => {
-      const labelWrapped  = doc.splitTextToSize(f.label  || 'SEO Check', contentWidth - 75);
-      const detailWrapped = doc.splitTextToSize(f.detail || '', contentWidth - 24);
+    seoFindings.forEach(f => {
+      let catBg = [241, 245, 249];
+      let catCol = C_MUTED;
+      if (f.category === 'error') { catBg = [254, 226, 226]; catCol = C_BAD; }
+      else if (f.category === 'warning') { catBg = [254, 243, 199]; catCol = C_MID; }
+      else if (f.category === 'pass') { catBg = [220, 252, 231]; catCol = C_GOOD; }
 
-      const labelH = labelWrapped.length * 11;
-      const detailH = (detailWrapped.length > 0 && detailWrapped[0]) ? detailWrapped.length * 10 + 4 : 0;
-      const cardH = Math.max(32, 10 + labelH + detailH + 6);
+      const detailLines = doc.splitTextToSize(f.detail || '', contentWidth - 20);
+      const detailH = detailLines.length * 10;
+      const cardH = Math.max(34, 30 + detailH);
 
       ensureSpace(cardH + 6);
 
-      const seoCardY = y;
+      const cardStartY = cursorY;
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(...C_BORDER);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(marginLeft, cardStartY, contentWidth, cardH, 3, 3, 'FD');
 
-      let catColor = COLOR_MUTED;
-      let catLabel = (f.category || 'info').toUpperCase();
-      let cardAccent = COLOR_BORDER;
-      if (f.category === 'error')        { catColor = COLOR_BAD;  cardAccent = COLOR_BAD;  }
-      else if (f.category === 'warning') { catColor = COLOR_MID;  cardAccent = COLOR_MID;  }
-      else if (f.category === 'pass')    { catColor = COLOR_GOOD; cardAccent = COLOR_GOOD; }
-      else if (f.category === 'info')    { catColor = COLOR_INFO; cardAccent = COLOR_INFO; }
+      doc.setFillColor(...catCol);
+      doc.rect(marginLeft, cardStartY, 4, cardH, 'F');
 
-      const isEven = idx % 2 === 0;
-      doc.setFillColor(isEven ? 255 : 250, isEven ? 255 : 251, isEven ? 255 : 253);
-      doc.setDrawColor(...COLOR_BORDER);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(marginLeft, seoCardY, contentWidth, cardH, 3, 3, 'FD');
+      const headerH = drawBadgeRow({
+        leftBadges: [{ text: (f.category || 'info').toUpperCase(), bg: catBg, color: catCol }],
+        title: f.label || 'SEO Check',
+        y: cardStartY
+      });
 
-      doc.setFillColor(...cardAccent);
-      doc.rect(marginLeft, seoCardY, 4, cardH, 'F');
-
-      doc.setFillColor(...catColor);
-      doc.roundedRect(marginLeft + 10, seoCardY + 7, 52, 14, 2, 2, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(255, 255, 255);
-      doc.text(catLabel, marginLeft + 36, seoCardY + 16, { align: 'center' });
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(...COLOR_PRIMARY);
-      doc.text(labelWrapped, marginLeft + 68, seoCardY + 16);
-
-      let contentY = seoCardY + 10 + labelH + 4;
-
-      if (detailWrapped.length > 0 && detailWrapped[0]) {
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(...COLOR_SECONDARY);
-        doc.text(detailWrapped, marginLeft + 10, contentY);
+      if (detailLines.length > 0 && detailLines[0]) {
+        setFontStyle('normal', 8, C_SECONDARY);
+        doc.text(detailLines, marginLeft + 10, cardStartY + headerH + 2);
       }
 
-      y = seoCardY + cardH + 6;
+      cursorY = cardStartY + cardH + 6;
     });
   }
 
-  // 6. Recommendations
+  // 7. RECOMMENDATIONS (PART 7)
   const recommendations = [];
-
   sortedViolations.forEach(v => {
-    const priority =
-      v.impact === 'critical' ? 'Critical' :
-      v.impact === 'serious'  ? 'High' :
-      v.impact === 'moderate' ? 'Medium' : 'Low';
-    recommendations.push({
-      priority,
-      source: 'Accessibility',
-      title: v.help || v.id,
-      detail: `${v.affectedCount || 0} element(s) affected. ${v.description || ''}`
-    });
+    const priority = v.impact === 'critical' ? 'Critical' : v.impact === 'serious' ? 'High' : v.impact === 'moderate' ? 'Medium' : 'Low';
+    recommendations.push({ priority, source: 'Accessibility', title: v.help || v.id, detail: `${v.nodes ? v.nodes.length : 0} element(s) affected. ${v.description || ''}` });
   });
-
-  (seo.findings || []).filter(f => f.category === 'error' || f.category === 'warning').forEach(f => {
-    recommendations.push({
-      priority: f.category === 'error' ? 'High' : 'Medium',
-      source: 'SEO',
-      title: f.label || 'SEO Recommendation',
-      detail: f.detail || ''
-    });
+  seoFindings.filter(f => f.category === 'error' || f.category === 'warning').forEach(f => {
+    recommendations.push({ priority: f.category === 'error' ? 'High' : 'Medium', source: 'SEO', title: f.label || 'SEO Recommendation', detail: f.detail || '' });
   });
-
   const priorityOrder = { Critical: 0, High: 1, Medium: 2, Low: 3 };
   recommendations.sort((a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4));
 
   drawSectionHeading('6. Prioritized Recommendations', `${recommendations.length} Action Items`);
 
-  ensureSpace(20);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...COLOR_MUTED);
-  doc.text('Actionable improvements ordered by priority and estimated impact.', marginLeft, y);
-  y += 14;
-
   if (recommendations.length === 0) {
-    ensureSpace(25);
-    doc.setFont('helvetica', 'italic');
-    doc.setFontSize(9);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text('No high-priority recommendations detected.', marginLeft, y);
-    y += 24;
+    ensureSpace(20);
+    setFontStyle('italic', 8.5, C_MUTED);
+    doc.text('No high-priority recommendations detected.', marginLeft, cursorY);
+    cursorY += 20;
   } else {
-    recommendations.forEach((r) => {
-      const titleWrapped  = doc.splitTextToSize(r.title || '', contentWidth - 125);
-      const detailLines   = doc.splitTextToSize(r.detail || '', contentWidth - 24);
+    recommendations.forEach(r => {
+      let prioBg = [241, 245, 249];
+      let prioCol = C_MUTED;
+      if (r.priority === 'Critical' || r.priority === 'High') { prioBg = [254, 226, 226]; prioCol = C_BAD; }
+      else if (r.priority === 'Medium') { prioBg = [254, 243, 199]; prioCol = C_MID; }
+      else if (r.priority === 'Low') { prioBg = [224, 242, 254]; prioCol = C_INFO; }
 
-      const titleH = titleWrapped.length * 11;
-      const detailH = (detailLines.length > 0 && detailLines[0]) ? detailLines.length * 10 + 4 : 0;
-      const cardH = Math.max(34, 10 + titleH + detailH + 6);
+      const detailLines = doc.splitTextToSize(r.detail || '', contentWidth - 20);
+      const detailH = detailLines.length * 10;
+      const cardH = Math.max(34, 30 + detailH);
 
       ensureSpace(cardH + 6);
 
-      const recCardY = y;
-
-      let prioColor = COLOR_MUTED;
-      if (r.priority === 'Critical' || r.priority === 'High') prioColor = COLOR_BAD;
-      else if (r.priority === 'Medium') prioColor = COLOR_MID;
-      else if (r.priority === 'Low')    prioColor = COLOR_INFO;
-
+      const cardStartY = cursorY;
       doc.setFillColor(255, 255, 255);
-      doc.setDrawColor(...COLOR_BORDER);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(marginLeft, recCardY, contentWidth, cardH, 3, 3, 'FD');
+      doc.setDrawColor(...C_BORDER);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(marginLeft, cardStartY, contentWidth, cardH, 3, 3, 'FD');
 
-      doc.setFillColor(...prioColor);
-      doc.rect(marginLeft, recCardY, 4, cardH, 'F');
+      doc.setFillColor(...prioCol);
+      doc.rect(marginLeft, cardStartY, 4, cardH, 'F');
 
-      doc.setFillColor(...prioColor);
-      doc.roundedRect(marginLeft + 10, recCardY + 7, 52, 14, 2, 2, 'F');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(255, 255, 255);
-      doc.text(r.priority.toUpperCase(), marginLeft + 36, recCardY + 16, { align: 'center' });
-
-      doc.setFillColor(...COLOR_BG_HEADER);
-      doc.setDrawColor(...COLOR_BORDER);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(marginLeft + 68, recCardY + 7, 44, 14, 2, 2, 'FD');
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(7);
-      doc.setTextColor(...COLOR_MUTED);
-      doc.text(r.source.toUpperCase(), marginLeft + 90, recCardY + 16, { align: 'center' });
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.5);
-      doc.setTextColor(...COLOR_PRIMARY);
-      doc.text(titleWrapped, marginLeft + 118, recCardY + 16);
+      const headerH = drawBadgeRow({
+        leftBadges: [
+          { text: r.priority.toUpperCase(), bg: prioBg, color: prioCol },
+          { text: r.source.toUpperCase(), bg: [241, 245, 249], color: C_MUTED }
+        ],
+        title: r.title || 'Recommendation',
+        y: cardStartY
+      });
 
       if (detailLines.length > 0 && detailLines[0]) {
-        const detailY = recCardY + 10 + titleH + 4;
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(8);
-        doc.setTextColor(...COLOR_SECONDARY);
-        doc.text(detailLines, marginLeft + 10, detailY);
+        setFontStyle('normal', 8, C_SECONDARY);
+        doc.text(detailLines, marginLeft + 10, cardStartY + headerH + 2);
       }
 
-      y = recCardY + cardH + 6;
+      cursorY = cardStartY + cardH + 6;
     });
   }
 
-  // ── Footer & Page Numbers (Applied to ALL pages) ───────────────────────────
+  // PART 10: TWO-PASS FOOTER & PAGE NUMBERING ENGINE
   const totalPages = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
-    doc.setDrawColor(...COLOR_BORDER);
+    doc.setDrawColor(...C_BORDER);
     doc.setLineWidth(0.5);
-    doc.line(marginLeft, pageHeight - 32, pageWidth - marginRight, pageHeight - 32);
+    doc.line(marginLeft, pageHeight - 30, pageWidth - marginRight, pageHeight - 30);
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...COLOR_MUTED);
-    doc.text('SiteAudit Pro Technical Report • Built by FarhanCodeSpace', marginLeft, pageHeight - 18);
-    doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginRight, pageHeight - 18, { align: 'right' });
+    setFontStyle('normal', 8, C_MUTED);
+    doc.text('SiteAudit Pro Technical Audit Report | Built by FarhanCodeSpace', marginLeft, pageHeight - 16);
+    doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginRight, pageHeight - 16, { align: 'right' });
   }
 
-  // Sanitized Filename
+  // Trigger File Download
   const dateStr = new Date(auditedAt).toISOString().split('T')[0];
   const pdfFilename = `SiteAudit-Pro-${cleanHost}-${dateStr}.pdf`;
 
-  // Trigger Download
-  const pdfBlob = doc.output('blob');
-  const blobUrl = URL.createObjectURL(pdfBlob);
-  const a = document.createElement('a');
-  a.href = blobUrl;
-  a.download = pdfFilename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  try {
+    doc.save(pdfFilename);
+  } catch (_) {
+    const pdfBlob = doc.output('blob');
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = pdfFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+  }
 }
+
+// Global initialization
+if (typeof window !== 'undefined') {
+  window.downloadPDF = downloadPDF;
+  window.renderPrintDocument = renderPrintDocument;
+}
+document.addEventListener('DOMContentLoaded', loadAndBuildReport);

@@ -900,7 +900,7 @@ body {
   color: var(--text-dim);
 }
 
-/* ── PRINT MEDIA QUERY ───────────────────────────────────── */
+/* ── PRINT DOCUMENT STYLESHEET ────────────────────────── */
 @page {
   size: A4 portrait;
   margin: 14mm 14mm 16mm 14mm;
@@ -908,442 +908,223 @@ body {
   widows: 2;
 }
 
+/* Hide print document on screen */
+.report-print-document {
+  display: none;
+}
+
 @media print {
-  /* ── Hide interactive / screen-only elements ── */
+  /* Hide interactive screen DOM & screen navigation */
+  #report,
   .no-print,
   .print-action-bar,
-  .quick-nav,
-  .chevron-icon,
-  .wcag-guidance-summary,
-  .resource-visual-bar,
-  .res-color-dot,
-  .dot-js, .dot-css, .dot-img, .dot-font,
-  .accordion-header .chevron-icon,
-  .btn,
-  .print-toolbar-buttons,
-  .print-toolbar-hint {
+  .quick-nav {
     display: none !important;
   }
 
-  /* ── Base document ── */
+  /* Show static print document */
+  .report-print-document {
+    display: block !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-size: 9.5pt !important;
+    line-height: 1.45 !important;
+  }
+
   html, body {
     background: #ffffff !important;
     color: #0f172a !important;
-    font-size: 10pt !important;
-    line-height: 1.5 !important;
     padding: 0 !important;
     margin: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  /* ── Text wrapping & overflow rules ── */
+  /* Page break rules */
+  .report-print-document,
+  .print-section {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .print-section-title {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+    color: #0f172a !important;
+    font-size: 13pt !important;
+    font-weight: 700 !important;
+    border-bottom: 2px solid #0ea5e9 !important;
+    padding-bottom: 4pt !important;
+    margin: 16pt 0 10pt 0 !important;
+  }
+
+  .print-score-card,
+  .print-finding,
+  .print-review-item,
+  .print-seo-item,
+  .print-recommendation,
+  .print-table-row,
+  .print-wcag-box,
+  .print-stat-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Text Wrapping & Code Security */
   body, p, span, div, td, th, li, a, code, pre {
     overflow-wrap: anywhere !important;
     word-break: break-word !important;
   }
 
-  code, pre, .meta-val, .res-url, .node-selector, .node-html, .node-html pre {
+  code, pre, .print-code-block {
+    font-family: 'Courier New', Courier, monospace !important;
     white-space: pre-wrap !important;
     word-break: break-all !important;
     overflow-wrap: anywhere !important;
-  }
-
-  /* ── Layout container ── */
-  .report-wrapper {
-    max-width: 100% !important;
-    padding: 0 !important;
-    gap: 12pt !important;
-    display: block !important;
-  }
-
-  /* ── Page break rules (natural container flow, avoid splitting leaf items) ── */
-  .report-wrapper,
-  #report,
-  .report-section,
-  .section-body,
-  .section-body-inner,
-  .accordion-body,
-  .accordion-body-inner {
-    break-inside: auto !important;
-    page-break-inside: auto !important;
-  }
-
-  .report-header {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  .score-card,
-  .accordion-item,
-  .summary-highlight-item,
-  .stat-box,
-  .node-sample,
-  .node-list,
-  .seo-detail-box,
-  .metric-table tr,
-  tr {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-  }
-
-  .sub-section-title,
-  .section-heading,
-  .section-header-btn,
-  h1, h2, h3, h4 {
-    break-after: avoid !important;
-    page-break-after: avoid !important;
-  }
-
-  /* ── Global surface reset: white backgrounds ── */
-  .report-header,
-  .report-section,
-  .exec-summary-narrative,
-  .summary-highlight-item,
-  .score-note,
-  .wcag-guidance-box,
-  .wcag-guidance-content,
-  .accordion-item,
-  .accordion-body,
-  .accordion-body-inner,
-  .accordion-header,
-  .section-body,
-  .section-body-inner,
-  .table-wrap,
-  .metric-table th,
-  .metric-table td,
-  .stat-box,
-  .score-card,
-  .header-score-card,
-  .res-card,
-  .node-sample,
-  .seo-detail-box {
-    background-color: #ffffff !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    box-shadow: none !important;
-    -webkit-box-shadow: none !important;
-  }
-
-  /* ── Other bordered surfaces ── */
-  .report-header,
-  .exec-summary-narrative,
-  .summary-highlight-item,
-  .score-card,
-  .header-score-card,
-  .accordion-item,
-  .table-wrap,
-  .node-sample,
-  .stat-box {
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 0 !important;
-  }
-
-  /* ── Report section: override accent border and add proper print border ── */
-  .report-section {
-    border: 1px solid #cbd5e1 !important;
-    border-left: 4px solid #0ea5e9 !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    margin-bottom: 16pt !important;
-  }
-
-  /* ── Report header ── */
-  .report-header {
-    padding: 14pt 12pt !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    gap: 14pt !important;
-    margin-bottom: 14pt !important;
-  }
-
-  .report-brand { color: #0f172a !important; font-size: 13pt !important; font-weight: 800 !important; }
-  .report-subbrand { color: #64748b !important; font-size: 8.5pt !important; }
-  .report-doc-title { color: #0f172a !important; font-size: 16pt !important; font-weight: 800 !important; }
-
-  .meta-key { color: #64748b !important; font-size: 8.5pt !important; font-weight: 600 !important; }
-  .meta-val { color: #0f172a !important; font-size: 8.5pt !important; word-break: break-all !important; }
-
-  /* ── Header score card ── */
-  .header-score-card {
-    border: 2px solid #cbd5e1 !important;
-    padding: 10pt 14pt !important;
-    min-width: 100pt !important;
-    text-align: center !important;
-  }
-  .header-score-val { font-size: 28pt !important; font-weight: 800 !important; }
-  .header-score-lbl { font-size: 9.5pt !important; font-weight: 700 !important; }
-  .header-score-sub { color: #64748b !important; font-size: 7.5pt !important; }
-
-  /* ── Score card color overrides (preserve semantic color for print) ── */
-  .score-good .score-val,
-  .score-good .header-score-val,
-  .score-good .score-card-rating,
-  .score-good .header-score-lbl { color: #15803d !important; }
-
-  .score-mid .score-val,
-  .score-mid .header-score-val,
-  .score-mid .score-card-rating,
-  .score-mid .header-score-lbl  { color: #b45309 !important; }
-
-  .score-bad .score-val,
-  .score-bad .header-score-val,
-  .score-bad .score-card-rating,
-  .score-bad .header-score-lbl  { color: #b91c1c !important; }
-
-  .score-good { border-left: 4px solid #15803d !important; }
-  .score-mid  { border-left: 4px solid #b45309 !important; }
-  .score-bad  { border-left: 4px solid #b91c1c !important; }
-
-  .score-val { font-size: 20pt !important; font-weight: 800 !important; }
-  .score-card-rating { font-size: 8.5pt !important; font-weight: 700 !important; }
-  .score-lbl { color: #64748b !important; font-size: 8pt !important; }
-
-  /* ── Section headings ── */
-  .section-heading {
-    color: #0f172a !important;
-    font-size: 12pt !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.01em !important;
-  }
-
-  .section-header-btn {
-    pointer-events: none !important;
-    cursor: default !important;
-    padding: 8pt 12pt !important;
-    background: #f1f5f9 !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    border-bottom-color: #e2e8f0 !important;
-  }
-
-  /* ── Expand all accordion bodies & HTML [hidden] elements ── */
-  .accordion-body,
-  .accordion-body[hidden],
-  .card-accordion-body,
-  .section-body,
-  .section-body-inner,
-  [hidden] {
-    display: block !important;
-    visibility: visible !important;
-    overflow: visible !important;
-    height: auto !important;
-    max-height: none !important;
-    opacity: 1 !important;
-  }
-
-  /* ── Expand details / WCAG guidance boxes in print ── */
-  details.wcag-guidance-box,
-  details.wcag-guidance-box:not([open]) {
-    display: block !important;
-    border: 1px solid #bfdbfe !important;
-    background-color: #eff6ff !important;
-  }
-
-  details.wcag-guidance-box > .wcag-guidance-content,
-  details.wcag-guidance-box:not([open]) > .wcag-guidance-content {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    height: auto !important;
-    background-color: #ffffff !important;
-    border-top: 1px solid #bfdbfe !important;
-  }
-
-  .accordion-header {
-    pointer-events: none !important;
-    border: none !important;
-    background: none !important;
-    padding: 4pt 0 !important;
-  }
-
-  .accordion-body {
-    border-top: 1px solid #e2e8f0 !important;
-  }
-
-  .accordion-body-inner {
-    padding: 8pt 10pt !important;
-  }
-
-  /* ── Badges ── */
-  .badge {
-    border: 1px solid currentColor !important;
-    font-size: 7pt !important;
-    padding: 1pt 5pt !important;
-    border-radius: 3pt !important;
-  }
-
-  .badge-critical,
-  .badge-serious    { background-color: #fee2e2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
-  .badge-moderate   { background-color: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
-  .badge-minor      { background-color: #fef9c3 !important; color: #a16207 !important; border-color: #fde68a !important; }
-  .badge-incomplete { background-color: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
-  .badge-source     { background-color: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
-
-  .priority-critical,
-  .priority-high    { background-color: #fee2e2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
-  .priority-medium  { background-color: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
-  .priority-low     { background-color: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
-
-  /* ── Rating badges in tables ── */
-  .rating-badge { border: 1px solid currentColor !important; font-size: 7.5pt !important; }
-  .badge-good { background-color: #dcfce7 !important; color: #15803d !important; border-color: #86efac !important; }
-  .badge-mid  { background-color: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
-  .badge-poor { background-color: #fee2e2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
-  .badge-na   { background-color: #f1f5f9 !important; color: #64748b !important; border-color: #cbd5e1 !important; }
-
-  /* ── Stat boxes ── */
-  .stat-error { border-left: 4px solid #b91c1c !important; }
-  .stat-error .stat-num { color: #b91c1c !important; }
-  .stat-warn  { border-left: 4px solid #b45309 !important; }
-  .stat-warn .stat-num  { color: #b45309 !important; }
-  .stat-pass  { border-left: 4px solid #15803d !important; }
-  .stat-pass .stat-num  { color: #15803d !important; }
-  .stat-info  { border-left: 4px solid #0369a1 !important; }
-  .stat-info .stat-num  { color: #0369a1 !important; }
-
-  .stat-num { font-size: 15pt !important; }
-  .stat-lbl { color: #64748b !important; font-size: 8pt !important; }
-
-  /* ── Tables ── */
-  .metric-table {
-    font-size: 8.5pt !important;
-    border-collapse: collapse !important;
-    width: 100% !important;
-    table-layout: fixed !important;
-  }
-
-  .metric-table th {
-    background-color: #f1f5f9 !important;
-    color: #334155 !important;
-    font-weight: 700 !important;
-    border: 1px solid #cbd5e1 !important;
-    padding: 5pt 8pt !important;
-    font-size: 7.5pt !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-  }
-
-  .metric-table td {
-    border: 1px solid #e2e8f0 !important;
-    padding: 5pt 8pt !important;
-    color: #334155 !important;
-  }
-
-  .metric-name { font-weight: 600 !important; color: #0f172a !important; }
-  .metric-val  { color: #0f172a !important; font-family: 'Courier New', monospace !important; }
-  .bench-text  { color: #64748b !important; font-size: 7.5pt !important; }
-
-  /* ── Code / Node samples ── */
-  .node-sample {
     background-color: #f8fafc !important;
     border: 1px solid #cbd5e1 !important;
-    padding: 5pt 8pt !important;
+    padding: 4pt 6pt !important;
+    font-size: 8pt !important;
     margin-top: 4pt !important;
   }
 
-  .node-selector,
-  .node-selector code { color: #1e40af !important; font-size: 7.5pt !important; }
-  .node-html pre,
-  .node-html pre code { color: #334155 !important; font-size: 7pt !important; }
-
-  /* ── WCAG guidance ── */
-  .wcag-info-label { color: #475569 !important; font-weight: 600 !important; }
-  .wcag-info-val   { color: #0f172a !important; }
-
-  .wcag-tag {
-    background-color: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #334155 !important;
-    font-size: 7pt !important;
+  /* Print Header & Metadata */
+  .print-header {
+    border-bottom: 2px solid #0f172a !important;
+    padding-bottom: 10pt !important;
+    margin-bottom: 12pt !important;
   }
 
-  .wcag-tags { gap: 4pt !important; }
-
-  /* ── Section count badge ── */
-  .section-count-badge {
-    background-color: #f1f5f9 !important;
-    border-color: #cbd5e1 !important;
-    color: #0369a1 !important;
-    font-size: 7.5pt !important;
+  .print-header-top {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
   }
 
-  /* ── Sub-section titles ── */
-  .sub-section-title {
+  .print-brand {
+    font-size: 16pt !important;
+    font-weight: 800 !important;
     color: #0f172a !important;
-    font-size: 10.5pt !important;
-    font-weight: 700 !important;
-    margin: 6pt 0 4pt 0 !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    padding-bottom: 2pt !important;
   }
 
-  .sub-heading {
+  .print-subbrand {
+    font-size: 8.5pt !important;
+    color: #64748b !important;
+  }
+
+  .print-doc-title {
+    font-size: 14pt !important;
+    font-weight: 700 !important;
+    color: #0ea5e9 !important;
+    text-align: right !important;
+  }
+
+  .print-meta-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6pt 16pt !important;
+    margin-top: 8pt !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 8pt 10pt !important;
+  }
+
+  .print-meta-item {
+    font-size: 8.5pt !important;
+  }
+
+  .print-meta-label {
+    font-weight: 600 !important;
     color: #475569 !important;
-    font-size: 7.5pt !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
   }
 
-  /* ── Item titles / descriptions ── */
-  .item-title      { color: #0f172a !important; font-size: 9.5pt !important; font-weight: 600 !important; }
-  .item-desc       { color: #334155 !important; font-size: 8.5pt !important; }
-  .item-count-tag  { color: #64748b !important; font-size: 7.5pt !important; }
-  .section-note    { color: #475569 !important; font-size: 8.5pt !important; }
-  .summary-paragraph { color: #0f172a !important; font-size: 9pt !important; }
+  .print-meta-val {
+    color: #0f172a !important;
+  }
 
-  /* ── Highlight items in exec summary ── */
-  .highlight-label { color: #475569 !important; font-size: 7.5pt !important; font-weight: 700 !important; }
-  .highlight-val   { color: #0f172a !important; font-size: 8.5pt !important; }
-  .score-note      { color: #475569 !important; font-size: 7.5pt !important; background-color: #f8fafc !important; border-color: #e2e8f0 !important; }
-
-  /* ── SEO checks ── */
-  .icon-pass  { color: #15803d !important; }
-  .icon-warn  { color: #b45309 !important; }
-  .icon-error { color: #b91c1c !important; }
-  .icon-info  { color: #0369a1 !important; }
-
-  .seo-check-name   { color: #0f172a !important; font-size: 9pt !important; }
-  .seo-check-detail { color: #334155 !important; font-size: 8.5pt !important; }
-  .seo-detail-box p { color: #334155 !important; font-size: 8.5pt !important; }
-  .seo-detail-box strong { color: #0f172a !important; }
-
-  /* ── Resource breakdown ── */
-  .resource-breakdown-grid { gap: 6pt !important; }
-  .res-card { background-color: #f8fafc !important; border-color: #e2e8f0 !important; font-size: 8.5pt !important; }
-  .res-type { color: #334155 !important; }
-  .res-val  { color: #0f172a !important; }
-
-  /* ── Score grid layout ── */
-  .score-grid {
+  /* Executive Score Cards */
+  .print-scores-grid {
+    display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
     gap: 8pt !important;
+    margin-bottom: 14pt !important;
   }
 
-  .score-card {
+  .print-score-card {
+    border: 1px solid #cbd5e1 !important;
     padding: 8pt !important;
     text-align: center !important;
+    background-color: #ffffff !important;
   }
 
-  /* ── Summary stats ── */
-  .summary-stats { gap: 8pt !important; }
+  .print-score-val {
+    font-size: 22pt !important;
+    font-weight: 800 !important;
+  }
 
-  /* ── No-issues text ── */
-  .no-issues {
-    color: #475569 !important;
+  .print-score-lbl {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+  }
+
+  .print-score-good { border-left: 4px solid #15803d !important; }
+  .print-score-good .print-score-val { color: #15803d !important; }
+  .print-score-mid { border-left: 4px solid #b45309 !important; }
+  .print-score-mid .print-score-val { color: #b45309 !important; }
+  .print-score-bad { border-left: 4px solid #b91c1c !important; }
+  .print-score-bad .print-score-val { color: #b91c1c !important; }
+
+  /* Print Cards & Badges */
+  .print-card {
+    border: 1px solid #cbd5e1 !important;
+    padding: 8pt 10pt !important;
+    margin-bottom: 8pt !important;
+    background-color: #ffffff !important;
+  }
+
+  .print-badge {
+    display: inline-block !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    padding: 1pt 5pt !important;
+    border-radius: 3pt !important;
+    border: 1px solid currentColor !important;
+    text-transform: uppercase !important;
+    margin-right: 4pt !important;
+  }
+
+  .print-badge-critical,
+  .print-badge-high { background-color: #fee2e2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
+  .print-badge-medium,
+  .print-badge-moderate { background-color: #fef3c7 !important; color: #b45309 !important; border-color: #fcd34d !important; }
+  .print-badge-low,
+  .print-badge-minor { background-color: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+  .print-badge-source { background-color: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+
+  .print-item-header {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6pt !important;
+    margin-bottom: 4pt !important;
+  }
+
+  .print-item-title {
+    font-size: 10pt !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+
+  .print-item-desc {
     font-size: 8.5pt !important;
+    color: #334155 !important;
+    margin-bottom: 4pt !important;
   }
 
-  /* ── Footer ── */
-  .report-footer {
-    color: #475569 !important;
-    border-top: 1px solid #e2e8f0 !important;
-    padding-top: 8pt !important;
-    font-size: 8.5pt !important;
-    margin-top: 12pt !important;
-  }
-  .footer-sub-text { color: #64748b !important; font-size: 7.5pt !important; }
-
+  /* Table styles */
+  .print-table {
+    width: 100% !important;
   /* ── Accordion borders ── */
   .accordion-item { border: 1px solid #e2e8f0 !important; margin-bottom: 5pt !important; }
   .accordion-body { border-top: 1px solid #e2e8f0 !important; }
