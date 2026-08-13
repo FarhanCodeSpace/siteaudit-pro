@@ -3,65 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiteAudit Pro — Settings</title>
+  <title>SiteAudit Pro - Settings</title>
   <link rel="stylesheet" href="options.css" />
 </head>
 <body>
 
-  <header class="page-header">
-    <div class="brand-row">
-      <img class="brand-logo" src="icons/icon48.png" alt="" />
-      <h1>SiteAudit Pro — Settings</h1>
-    </div>
-    <p>Version 1.0.0 · Local-First Web Audit Extension</p>
-  </header>
-
-  <main>
-    <!-- Audit History -->
-    <section aria-labelledby="history-heading">
-      <h2 id="history-heading">📋 Audit History</h2>
-      <p>
-        SiteAudit Pro saves a summary of your last 20 audits locally using
-        <code>chrome.storage.local</code>. No audit data is ever sent to external servers.
-      </p>
-      <p id="history-count">Loading…</p>
-      <div>
-        <button id="clearHistoryBtn" class="btn btn-danger">🗑 Clear All History</button>
-        <span id="clear-status" class="status-msg" aria-live="polite"></span>
+  <div class="page-container">
+    <header class="page-header">
+      <div class="brand-row">
+        <img class="brand-logo" src="icons/icon48.png" alt="SiteAudit Pro" />
+        <div class="brand-titles-wrap">
+          <span class="brand">SiteAudit Pro</span>
+          <span class="brand-sub">by FarhanCodeSpace</span>
+        </div>
+        <span class="brand-badge">Settings</span>
       </div>
-      <a href="history.html" target="_blank" class="history-link">View Full Audit History ↗</a>
-    </section>
+      <h1>Extension Configuration</h1>
+      <p class="subtitle">Version 1.0.0 : Browser Audit Tool</p>
+    </header>
 
-    <!-- Privacy & Security -->
-    <section aria-labelledby="privacy-heading">
-      <h2 id="privacy-heading">🛡️ Privacy &amp; Security</h2>
-      <p>SiteAudit Pro operates with a 100% local-first architecture:</p>
-      <ul>
-        <li>• <strong>axe-core engine</strong> — Bundled locally; zero external network requests</li>
-        <li>• <strong>Browser Performance APIs</strong> — Read-only measurements on your machine</li>
-        <li>• <strong>DOM Inspection</strong> — Read-only structural, accessibility, and SEO checks</li>
-        <li>• <strong>Zero Uploads &amp; Tracking</strong> — No account required, no telemetry, no analytics</li>
-      </ul>
-      <p>
-        All audit reports are stored exclusively in your browser's <code>chrome.storage.local</code> storage.
-      </p>
-    </section>
+    <main class="settings-grid">
+      <!-- Section 1: Audit History -->
+      <section class="settings-card" aria-labelledby="history-heading">
+        <div class="card-header">
+          <div class="card-icon icon-history">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h2 id="history-heading">Audit Storage &amp; History</h2>
+        </div>
+        
+        <p class="card-desc">
+          SiteAudit Pro saves a lightweight summary of your last 20 audits locally using
+          <code>chrome.storage.local</code>. No audit data is transmitted to external servers.
+        </p>
 
-    <!-- About & Information -->
-    <section aria-labelledby="about-heading">
-      <h2 id="about-heading">ℹ️ Extension Information</h2>
-      <div class="meta-table">
-        <div class="meta-row"><span>Extension name</span><span>SiteAudit Pro</span></div>
-        <div class="meta-row"><span>Version</span><span>1.0.0</span></div>
-        <div class="meta-row"><span>Accessibility Engine</span><span>axe-core (Local)</span></div>
-        <div class="meta-row"><span>Performance Source</span><span>Browser Performance API</span></div>
-        <div class="meta-row"><span>Requires Backend</span><span>No (100% Local)</span></div>
-        <div class="meta-row"><span>Requires API Key</span><span>No</span></div>
-      </div>
-    </section>
-  </main>
+        <div class="history-status-box">
+          <span id="history-count" class="history-count-text">Loading...</span>
+        </div>
+
+        <div class="card-actions">
+          <button id="clearHistoryBtn" class="btn btn-danger">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Clear All History</span>
+          </button>
+          <span id="clear-status" class="status-msg" aria-live="polite"></span>
+        </div>
+
+        <a href="history.html" target="_blank" class="card-link">
+          <span>View Full Audit History Page</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </a>
+      </section>
+
+      <!-- Section 2: Privacy & Security -->
+      <section class="settings-card" aria-labelledby="privacy-heading">
+        <div class="card-header">
+          <div class="card-icon icon-privacy">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h2 id="privacy-heading">Privacy &amp; Local Execution Guarantee</h2>
+        </div>
+
+        <p class="card-desc">
+          Audits run locally in your browser. SiteAudit Pro does not upload audit results to a remote server or use external telemetry.
+        </p>
+
+        <ul class="feature-list">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="check-icon">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div>
+              <strong>Bundled axe-core Engine:</strong> Accessibility tests run entirely in-browser without remote script downloads or API requests.
+            </div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="check-icon">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div>
+              <strong>Browser Performance API:</strong> Metrics are collected directly from local browser timing APIs on your machine.
+            </div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="check-icon">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div>
+              <strong>DOM Structure Inspection:</strong> Structural and SEO checks operate strictly within page memory.
+            </div>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="check-icon">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <div>
+              <strong>Zero Telemetry or Analytics:</strong> No account required, zero tracking pixels, zero analytics, zero external uploads.
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 3: Extension Information -->
+      <section class="settings-card" aria-labelledby="about-heading">
+        <div class="card-header">
+          <div class="card-icon icon-info">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+          </div>
+          <h2 id="about-heading">System Information</h2>
+        </div>
+
+        <div class="meta-table">
+          <div class="meta-row"><span class="meta-label">Extension Name</span><span class="meta-val">SiteAudit Pro</span></div>
+          <div class="meta-row"><span class="meta-label">Creator Identity</span><span class="meta-val">Built by FarhanCodeSpace</span></div>
+          <div class="meta-row"><span class="meta-label">Version</span><span class="meta-val">1.0.0</span></div>
+          <div class="meta-row"><span class="meta-label">Accessibility Engine</span><span class="meta-val">axe-core (Bundled Local)</span></div>
+          <div class="meta-row"><span class="meta-label">Performance Source</span><span class="meta-val">Browser Performance API</span></div>
+          <div class="meta-row"><span class="meta-label">Backend Dependency</span><span class="meta-val badge-green">None (100% Local)</span></div>
+          <div class="meta-row"><span class="meta-label">API Key Requirement</span><span class="meta-val badge-green">None</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>SiteAudit Pro &bull; Built by FarhanCodeSpace</p>
+    </footer>
+  </div>
 
   <script src="options.js"></script>
 </body>
 </html>
-

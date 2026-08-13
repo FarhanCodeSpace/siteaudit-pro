@@ -8,146 +8,234 @@
 </head>
 <body>
 
-  <!-- ── Header ──────────────────────────────────────────── -->
+  <!-- Header -->
   <header class="header" role="banner">
-    <img class="header-logo" src="icons/icon48.png" alt="SiteAudit Pro logo" />
-    <div class="header-text">
-      <h1 class="header-title">SiteAudit Pro</h1>
-      <span class="header-sub">Browser Audit Tool</span>
+    <div class="brand-badge">
+      <img class="header-logo" src="icons/icon48.png" alt="SiteAudit Pro logo" />
+      <div class="brand-text">
+        <h1 class="header-title">SiteAudit Pro</h1>
+        <span class="header-sub">Browser Audit Tool</span>
+      </div>
     </div>
-    <div class="header-spacer"></div>
-    <div class="header-url-container" title="Current domain">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span id="header-url" class="header-url">Local</span>
+    
+    <div class="header-right">
+      <div class="header-url-container" id="header-url-wrap" title="Current domain">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="header-url" class="header-url">Local</span>
+      </div>
+      <a href="options.html" target="_blank" class="icon-btn" title="Settings" aria-label="Open Settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </a>
     </div>
   </header>
 
-  <!-- ── Main ────────────────────────────────────────────── -->
+  <!-- Main Content -->
   <main id="main-content" role="main">
 
-    <!-- Initial State -->
+    <!-- State 1: Initial -->
     <section id="state-initial" class="state-panel active" aria-label="Audit initial panel">
       <div class="initial-body">
         <div class="initial-hero">
           <h2 class="initial-title">Audit Current Webpage</h2>
-          <p class="initial-hint">Run local accessibility, performance, and SEO checks on this page.</p>
+          <p class="initial-hint">Run comprehensive local checks for accessibility, performance, and SEO on this page.</p>
         </div>
 
         <div class="capability-grid">
           <div class="cap-card">
-            <span class="cap-icon" aria-hidden="true">♿</span>
+            <div class="cap-icon-wrap icon-a11y">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4" r="2"></circle>
+                <path d="M18 9l-6 1-6-1"></path>
+                <path d="M12 10v10"></path>
+                <path d="M8 22l4-7 4 7"></path>
+              </svg>
+            </div>
             <span class="cap-label">Accessibility</span>
+            <span class="cap-sub">axe-core rules</span>
           </div>
+          
           <div class="cap-card">
-            <span class="cap-icon" aria-hidden="true">⚡</span>
+            <div class="cap-icon-wrap icon-perf">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
             <span class="cap-label">Performance</span>
+            <span class="cap-sub">Browser metrics</span>
           </div>
+          
           <div class="cap-card">
-            <span class="cap-icon" aria-hidden="true">🎯</span>
-            <span class="cap-label">SEO &amp; Quality</span>
+            <div class="cap-icon-wrap icon-seo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </div>
+            <span class="cap-label">SEO &amp; Structure</span>
+            <span class="cap-sub">Meta &amp; quality</span>
           </div>
         </div>
 
-        <button id="runAuditBtn" class="btn btn-primary">
-          <span aria-hidden="true">▶</span> Audit This Page
+        <button id="runAuditBtn" class="btn btn-primary btn-large">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <span>Audit This Page</span>
         </button>
       </div>
     </section>
 
-    <!-- Running State -->
+    <!-- State 2: Running -->
     <section id="state-running" class="state-panel" aria-live="polite" aria-label="Audit progress">
       <div class="running-body">
         <div class="running-header">
-          <span class="running-label">Auditing Page...</span>
-          <span class="running-badge">Analyzing DOM</span>
+          <div class="running-spinner"></div>
+          <div>
+            <h3 class="running-title">Auditing Webpage</h3>
+            <span class="running-sub">Analyzing DOM structure and metrics</span>
+          </div>
         </div>
+
         <div class="progress-steps" role="list">
           <div id="step-a11y" class="step" role="listitem">
-            <div class="step-icon-wrap" aria-hidden="true"></div>
-            <span class="step-label">Accessibility <small>(axe-core)</small></span>
+            <div class="step-status-icon">
+              <span class="step-dot"></span>
+            </div>
+            <div class="step-info">
+              <span class="step-label">Accessibility Audit</span>
+              <span class="step-desc">Evaluating WCAG accessibility criteria with axe-core</span>
+            </div>
           </div>
+
           <div id="step-perf" class="step" role="listitem">
-            <div class="step-icon-wrap" aria-hidden="true"></div>
-            <span class="step-label">Performance Metrics</span>
+            <div class="step-status-icon">
+              <span class="step-dot"></span>
+            </div>
+            <div class="step-info">
+              <span class="step-label">Performance Metrics</span>
+              <span class="step-desc">Collecting browser navigation and resource timing</span>
+            </div>
           </div>
+
           <div id="step-seo" class="step" role="listitem">
-            <div class="step-icon-wrap" aria-hidden="true"></div>
-            <span class="step-label">SEO &amp; Page Quality</span>
+            <div class="step-status-icon">
+              <span class="step-dot"></span>
+            </div>
+            <div class="step-info">
+              <span class="step-label">SEO &amp; Page Structure</span>
+              <span class="step-desc">Inspecting document metadata and headings</span>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Error State -->
+    <!-- State 3: Error -->
     <section id="state-error" class="state-panel" aria-label="Audit error details">
       <div class="error-body">
-        <div class="error-icon" aria-hidden="true">⚠️</div>
-        <h2 class="error-title">Audit Failed</h2>
+        <div class="error-icon-wrap">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <h2 class="error-title">Audit Unavailable</h2>
         <p id="error-message" class="error-text"></p>
         <button id="retryBtn" class="btn btn-secondary">Try Again</button>
       </div>
     </section>
 
-    <!-- Results State -->
+    <!-- State 4: Results -->
     <section id="state-results" class="state-panel" aria-label="Audit result summary">
       <div class="results-body">
 
         <!-- Overall Score Hero -->
         <div class="overall-card">
-          <div class="score-gauge-wrap">
-            <div id="overall-ring" class="score-ring" aria-label="Overall score ring">
-              <span id="overall-value" class="ring-value">--</span>
+          <div class="score-ring-container">
+            <svg class="score-ring-svg" viewBox="0 0 100 100">
+              <circle class="ring-bg" cx="50" cy="50" r="42" />
+              <circle id="overall-ring-circle" class="ring-fill ring-good" cx="50" cy="50" r="42" />
+            </svg>
+            <div class="score-ring-content">
+              <span id="overall-value" class="ring-number">--</span>
+              <span class="ring-label">Overall</span>
             </div>
           </div>
-          <div class="overall-details">
-            <span class="overall-heading">Overall Score</span>
-            <div id="overall-rating-label" class="overall-rating-badge">
-              SiteAudit Pro <span class="rating-tag r-good">--</span>
+
+          <div class="overall-info">
+            <span class="overall-meta">Audit Rating</span>
+            <div id="overall-rating-label" class="rating-badge-container">
+              <span class="rating-badge r-good">--</span>
             </div>
           </div>
         </div>
 
-        <!-- Category Scores -->
-        <div class="category-scores">
-          <div class="cat-score">
-            <span id="a11y-score" class="cat-value">--</span>
-            <span class="cat-label">Accessibility</span>
+        <!-- Category Score Cards -->
+        <div class="category-grid">
+          <div class="cat-card">
+            <div class="cat-card-header">
+              <span class="cat-title">Accessibility</span>
+              <span id="a11y-score" class="cat-value">--</span>
+            </div>
+            <div class="cat-meter">
+              <div id="a11y-meter-bar" class="cat-meter-fill bg-good" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="cat-score">
-            <span id="perf-score" class="cat-value">--</span>
-            <span class="cat-label">Performance</span>
+
+          <div class="cat-card">
+            <div class="cat-card-header">
+              <span class="cat-title">Performance</span>
+              <span id="perf-score" class="cat-value">--</span>
+            </div>
+            <div class="cat-meter">
+              <div id="perf-meter-bar" class="cat-meter-fill bg-good" style="width: 0%"></div>
+            </div>
           </div>
-          <div class="cat-score">
-            <span id="seo-score" class="cat-value">--</span>
-            <span class="cat-label">SEO</span>
+
+          <div class="cat-card">
+            <div class="cat-card-header">
+              <span class="cat-title">SEO &amp; Quality</span>
+              <span id="seo-score" class="cat-value">--</span>
+            </div>
+            <div class="cat-meter">
+              <div id="seo-meter-bar" class="cat-meter-fill bg-good" style="width: 0%"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Findings Summary -->
-        <div class="findings-bar">
+        <!-- Findings Summary Pills -->
+        <div class="findings-row">
           <div class="finding-pill pill-critical">
-            <span id="pill-critical" class="pill-count">0</span>
-            <span class="pill-label">Critical</span>
+            <span id="pill-critical" class="pill-num">0</span>
+            <span class="pill-txt">Critical</span>
           </div>
           <div class="finding-pill pill-warning">
-            <span id="pill-warning" class="pill-count">0</span>
-            <span class="pill-label">Warnings</span>
+            <span id="pill-warning" class="pill-num">0</span>
+            <span class="pill-txt">Warnings</span>
           </div>
           <div class="finding-pill pill-passed">
-            <span id="pill-passed" class="pill-count">0</span>
-            <span class="pill-label">Passed</span>
+            <span id="pill-passed" class="pill-num">0</span>
+            <span class="pill-txt">Passed</span>
           </div>
         </div>
 
-        <!-- Performance Note -->
-        <p class="perf-note">
-          Performance metrics are measured from the current browser session and may vary based on device and network conditions.
-        </p>
-
-        <!-- Actions -->
-        <div class="actions">
-          <button id="generateReportBtn" class="btn btn-primary">View Full Report ↗</button>
-          <button id="auditAgainBtn" class="btn btn-secondary">New Audit</button>
+        <!-- Primary Action -->
+        <div class="actions-group">
+          <button id="generateReportBtn" class="btn btn-primary btn-full">
+            <span>View Detailed Report</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          
+          <button id="auditAgainBtn" class="btn btn-secondary btn-full">New Audit</button>
         </div>
 
       </div>
@@ -155,14 +243,31 @@
 
   </main>
 
-  <!-- ── Footer ──────────────────────────────────────────── -->
+  <!-- Footer Navigation -->
   <footer class="footer" role="contentinfo">
-    <button id="historyBtn" class="footer-link">📋 Audit History</button>
-    <a href="options.html" target="_blank" class="footer-link">⚙ Settings</a>
+    <div class="footer-links">
+      <button id="historyBtn" class="footer-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>Audit History</span>
+      </button>
+      
+      <a href="options.html" target="_blank" class="footer-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Privacy &amp; Settings</span>
+      </a>
+    </div>
+
+    <div class="footer-brand">
+      <span>Built by FarhanCodeSpace</span>
+    </div>
   </footer>
 
   <script src="scoring.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
-

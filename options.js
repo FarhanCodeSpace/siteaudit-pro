@@ -1,4 +1,4 @@
-// options.js — SiteAudit Pro Settings page
+// options.js - SiteAudit Pro Settings page
 'use strict';
 
 const clearBtn    = document.getElementById('clearHistoryBtn');

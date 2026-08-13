@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiteAudit Pro — Audit History</title>
+  <title>SiteAudit Pro - Audit History</title>
   <link rel="stylesheet" href="history.css" />
 </head>
 <body>
@@ -11,24 +11,41 @@
   <div class="page-container" role="main">
     <header class="page-header">
       <div class="brand-row">
-        <img class="brand-logo" src="icons/icon48.png" alt="" />
+        <img class="brand-logo" src="icons/icon48.png" alt="SiteAudit Pro" />
         <span class="brand">SiteAudit Pro</span>
+        <span class="brand-tag">History</span>
       </div>
       <h1>Audit History</h1>
-      <p class="subtitle">Your last 20 audits, saved locally in your browser.</p>
+      <p class="subtitle">Your last 20 audit records, stored locally in your browser.</p>
 
       <div class="header-actions">
-        <input type="search" id="searchInput" class="search-input" placeholder="Search by domain or title..." aria-label="Filter audit history by domain or title" />
-        <button id="clearBtn" class="btn btn-danger">🗑 Clear All History</button>
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search by domain, URL, or title..." aria-label="Filter audit history by domain or title" />
+        </div>
+        
+        <button id="clearBtn" class="btn btn-danger">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Clear History</span>
+        </button>
       </div>
     </header>
 
     <main id="content">
       <!-- Populated by history.js -->
     </main>
+
+    <footer class="page-footer">
+      <p>SiteAudit Pro &bull; Built by FarhanCodeSpace</p>
+    </footer>
   </div>
 
   <script src="history.js"></script>
 </body>
 </html>
-
