@@ -19,8 +19,12 @@ const statePanels = {
 const UNSUPPORTED_PATTERNS = [
   /^chrome:/i,
   /^chrome-extension:/i,
+  /^chrome-search:/i,
+  /^chrome-untrusted:/i,
   /^edge:/i,
   /^brave:/i,
+  /^opera:/i,
+  /^vivaldi:/i,
   /^about:/i,
   /^data:/i,
   /^moz-extension:/i,
@@ -28,7 +32,7 @@ const UNSUPPORTED_PATTERNS = [
   /^view-source:/i,
 ];
 
-const UNSUPPORTED_HOSTS = ['chrome.google.com'];
+const UNSUPPORTED_HOSTS = ['chrome.google.com', 'chromewebstore.google.com'];
 
 function isUnsupportedUrl(url) {
   if (!url) return true;
@@ -204,7 +208,6 @@ async function runAudit() {
   } catch (err) {
     clearTimeout(t1);
     clearTimeout(t2);
-    console.error('[SiteAudit Pro]', err);
 
     const msgEl = $('error-message');
     if (msgEl) msgEl.textContent = err.message || 'An unexpected error occurred.';
@@ -315,9 +318,7 @@ async function saveAuditData(data) {
     const updated = [record, ...auditHistory].slice(0, 20);
     await chrome.storage.local.set({ auditHistory: updated });
 
-  } catch (err) {
-    console.warn('[SiteAudit Pro] Storage error:', err);
-  }
+  } catch (_) {}
 }
 
 // ── On Load: show current hostname ────────────────────────────────────────────
